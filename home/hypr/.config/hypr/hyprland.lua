@@ -105,8 +105,18 @@ hl.bind(mainMod .. " + T",          hl.dsp.exec_cmd(terminal))
 hl.bind("CTRL + ALT + T",           hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + SPACE",      hl.dsp.exec_cmd("dms ipc call spotlight toggle"))
 hl.bind(mainMod .. " + TAB",        hl.dsp.exec_cmd("dms ipc call spotlight openQuery !"))   -- selector de ventanas (plugin dankHyprlandWindows)
--- Super solo (al soltarla) abre spotlight; si pulsas otra tecla con Super no salta.
-hl.bind(mainMod .. " + Super_L",    hl.dsp.exec_cmd("dms ipc call spotlight toggle"), { release = true })
+-- Super solo (al soltarla, sin otra tecla en medio) abre spotlight. Detector propio: el bind con release
+-- sobre Super_L dejaba de dispararse a veces aunque Hyprland seguía recibiendo la tecla (keycode 133).
+local super_limpio = false
+hl.on("input.keyboard.key", function(code, _, state)
+    if code == 133 then
+        if state == 1 then super_limpio = true
+        elseif state == 0 and super_limpio then
+            super_limpio = false
+            hl.exec_cmd("dms ipc call spotlight toggle")
+        end
+    elseif state == 1 then super_limpio = false end
+end)
 hl.bind(mainMod .. " + ALT + L",   hl.dsp.exec_cmd("dms ipc call lock lock"))
 -- Alt+Tab / Alt+Shift+Tab pasa al siguiente/anterior escritorio con ventanas (dando la vuelta), sin overview.
 local function mover_escritorio(paso)
