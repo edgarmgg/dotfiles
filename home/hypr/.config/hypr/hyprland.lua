@@ -8,13 +8,12 @@ local mainMod  = "SUPER"
 local bin      = os.getenv("HOME") .. "/.local/bin/"
 
 -- Monitores: autodetección (el portátil y la tele los gestiona tele-hdmi2).
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1, cm = "srgb" })   -- sin gama amplia: las pantallas van a 8 bits
 
 -- Autostart (dms arranca solo como servicio de usuario con uwsm).
 hl.on("hyprland.start", function()
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
-    hl.exec_cmd(bin .. "fondos --arranque eDP-1")   -- Wallpaper Engine: último fondo elegido con `fondos` (por defecto ASCII Lain)
 end)
 
 hl.env("XCURSOR_THEME", "Adwaita")
@@ -25,18 +24,30 @@ hl.config({
     general = {
         gaps_in     = 8,
         gaps_out    = 24,
-        border_size = 0,
+        border_size = 1,
         resize_on_border = true,
         allow_tearing    = false,
         layout = "dwindle",
     },
 
     decoration = {
-        rounding = 16,
+        rounding = 24,
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
-        shadow = { enabled = false },
-        blur   = { enabled = false },
+        shadow = {
+            enabled      = true,
+            range        = 20,
+            render_power = 3,
+            color        = 0x66000000,
+        },
+        blur = {
+            enabled   = true,
+            size      = 2,
+            passes    = 1,
+            vibrancy  = 0,
+            noise     = 0,
+            new_optimizations = true,
+        },
     },
 
     animations = { enabled = true },
@@ -72,6 +83,15 @@ hl.config({
 -- Colores del tema de DMS (los reescribe matugen).
 require("dms.colors")
 
+-- Borde sutil: gris semitransparente (se pisan tras dms.colors).
+hl.config({ general = { col = {
+    active_border   = "rgba(9a9a9a66)",
+    inactive_border = "rgba(6666664d)",
+} } })
+
+-- Blur también en las capas de DMS (barra, isla, paneles).
+hl.layer_rule({ match = { namespace = "^dms:.*" }, blur = true, ignore_alpha = 0.3 })
+
 -- Gesto de 3 dedos horizontal: sigue los dedos (escritorio anterior/siguiente).
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 0.8, bezier = "default", style = "slide" })
@@ -84,9 +104,27 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 0.8, bezier = "defau
 hl.bind(mainMod .. " + T",          hl.dsp.exec_cmd(terminal))
 hl.bind("CTRL + ALT + T",           hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + SPACE",      hl.dsp.exec_cmd("dms ipc call spotlight toggle"))
+hl.bind(mainMod .. " + TAB",        hl.dsp.exec_cmd("dms ipc call spotlight openQuery !"))   -- selector de ventanas (plugin dankHyprlandWindows)
 -- Super solo (al soltarla) abre spotlight; si pulsas otra tecla con Super no salta.
 hl.bind(mainMod .. " + Super_L",    hl.dsp.exec_cmd("dms ipc call spotlight toggle"), { release = true })
 hl.bind(mainMod .. " + ALT + L",   hl.dsp.exec_cmd("dms ipc call lock lock"))
+-- Alt+Tab / Alt+Shift+Tab pasa al siguiente/anterior escritorio con ventanas (dando la vuelta), sin overview.
+local function mover_escritorio(paso)
+    local actual = hl.get_active_workspace().id
+    local ids, pos = {}, 1
+    for _, ws in ipairs(hl.get_workspaces()) do
+        if ws.id and ws.id > 0 and (ws.windows > 0 or ws.id == actual) then
+            ids[#ids + 1] = ws.id
+        end
+    end
+    table.sort(ids)
+    for i, id in ipairs(ids) do
+        if id == actual then pos = i end
+    end
+    hl.dispatch(hl.dsp.focus({ workspace = ids[(pos - 1 + paso) % #ids + 1] }))
+end
+hl.bind("ALT + Tab",         function() mover_escritorio(1) end, { repeating = true })
+hl.bind("ALT + SHIFT + Tab", function() mover_escritorio(-1) end, { repeating = true })
 hl.bind(mainMod .. " + V",          hl.dsp.exec_cmd("dms ipc call clipboard toggle"))
 hl.bind(mainMod .. " + B",          hl.dsp.exec_cmd(bin .. "fondos"))   -- selector de fondos de Wallpaper Engine
 hl.bind(mainMod .. " + SHIFT + B",  hl.dsp.exec_cmd(bin .. "workshop"))   -- web para buscar y bajar fondos del Workshop
@@ -124,14 +162,14 @@ for key, d in pairs(vim) do
     hl.bind(mainMod .. " + SHIFT + CTRL + " .. key,   hl.dsp.window.move({ monitor = d }))
 end
 
--- Workspaces 1-9 (aquí no hay "oculto" que desplace los números)
+-- Workspaces 1-9: se crean al usarlos (sin persistent) y desaparecen al vaciarse
 for i = 1, 9 do
-    hl.workspace_rule({ workspace = tostring(i), persistent = true })  -- existen siempre, aunque estén vacíos
     hl.bind(mainMod .. " + " .. i,            hl.dsp.focus({ workspace = i }))
     hl.bind(mainMod .. " + CTRL + " .. i,     hl.dsp.window.move({ workspace = i }))
 end
 hl.bind(mainMod .. " + U",         hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + I",         hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(mainMod .. " + I",         hl.dsp.exec_cmd("dms ipc call settings open"))   -- configuración de DMS
+hl.bind(mainMod .. " + E",         hl.dsp.exec_cmd(terminal .. " yazi"))   -- explorador de ficheros
 hl.bind(mainMod .. " + Page_Down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + Page_Up",   hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + CTRL + U",  hl.dsp.window.move({ workspace = "e+1" }))
@@ -150,6 +188,7 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Capturas
 hl.bind("Print",           hl.dsp.exec_cmd(bin .. "recortar-pantalla --todo"))  -- Fn+F9 del ThinkPad parece mandar Print
 hl.bind("XF86SelectiveScreenshot", hl.dsp.exec_cmd(bin .. "recortar-pantalla --editar"))  -- Fn+F10 del ThinkPad
+hl.bind("XF86Calculator", hl.dsp.exec_cmd("gnome-calculator"))  -- tecla de calculadora del ThinkPad (manda también XF86WakeUp)
 hl.bind(mainMod .. " + F9",         hl.dsp.exec_cmd(bin .. "recortar-pantalla --todo"))
 
 -- Cheatsheet de atajos (script ~/.local/bin/atajos)
@@ -172,16 +211,14 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioStop",  hl.dsp.exec_cmd("playerctl stop"),       { locked = true })
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+-- Música desde cualquier sitio (Super+Alt+flechas); playerctl habla con music/mpv por MPRIS
+hl.bind(mainMod .. " + ALT + Down",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind(mainMod .. " + ALT + Right", hl.dsp.exec_cmd("playerctl next"),       { locked = true })
+hl.bind(mainMod .. " + ALT + Left",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
 --------------------------------
 ---- REGLAS DE VENTANA ---------
 --------------------------------
-
-hl.window_rule({
-    name  = "suppress-maximize-events",
-    match = { class = ".*" },
-    suppress_event = "maximize",
-})
 
 -- Picture-in-Picture de Firefox flotante
 hl.window_rule({
@@ -189,3 +226,13 @@ hl.window_rule({
     match = { class = "firefox$", title = "^Picture-in-Picture$" },
     float = true,
 })
+require("dms.windowrules")
+
+-- La config de DMS se abre en tiling (va después de dms.windowrules, que la fuerza a flotante)
+hl.window_rule({
+    name  = "dms-settings-tiled",
+    match = { class = "^(dev\\.duxlabs\\.shell|com\\.danklinux\\.dms)$" },
+    float = false,
+})
+require("dms.cursor")
+
