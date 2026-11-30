@@ -7,7 +7,7 @@
  * @file %FILE%
  * @author Edgar Manuel Gómez García %EMAIL%
  * @date %DATE%
- * @brief
+ * @brief %BRIEF%
  * @bug There are no known bugs
  */
 

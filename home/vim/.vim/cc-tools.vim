@@ -13,6 +13,21 @@ function! s:ApplyTemplate(template) abort
   silent! %s#%FILE%#\=l:name#ge
   silent! %s#%DATE%#\=strftime('%d/%m/%Y')#ge
   silent! %s#%GUARD%#\=l:guard#ge
+  let l:base = fnamemodify(l:name, ':r')
+  let l:brief = ''
+  if l:base !~# '_main$'
+    let l:what = expand('%:e') ==# 'h' ? 'Declarations' : 'Definitions'
+    let l:brief = l:what . ' of the functions and classes used in "' . l:base . '_main.cc"'
+  endif
+  silent! %s# *%BRIEF%#\=empty(l:brief) ? '' : ' ' . l:brief#ge
+  " X_main.cc: añade el include propio (X.h) tras el del sistema, con línea en blanco.
+  if expand('%:e') ==# 'cc' && l:base =~# '_main$'
+    let l:own = substitute(l:base, '_main$', '', '')
+    let l:sys = search('^#include <', 'nw')
+    if l:sys > 0
+      call append(l:sys, ['', '#include "' . l:own . '.h"'])
+    endif
+  endif
   let l:email_file = expand('~/.vim/email.local')
   let l:email = filereadable(l:email_file) ? get(readfile(l:email_file), 0, '') : ''
   silent! %s# *%EMAIL%#\=empty(l:email) ? '' : ' ' . l:email#ge
@@ -25,32 +40,48 @@ augroup code_templates
 augroup END
 
 " ---------- Sincronizar X.h y X.cc al guardar ----------
-" Al guardar X.h añade a X.cc el esqueleto de las funciones declaradas que aún
-" no tenga; al guardar X.cc añade a X.h la declaración de las que defina y no
+" Al guardar X.h añade a X.cc el esqueleto (con su comentario Doxygen mínimo,
+" igual que :Dox) de las funciones declaradas que aún no tenga; al guardar X.cc añade a X.h la declaración de las que defina y no
 " estén declaradas. Solo toca el otro fichero y solo añade, nunca borra.
-" Limitaciones: funciones libres (firma en columna 0 y en una línea) y se
+" Limitaciones: funciones libres (firma en columna 0, puede ocupar varias líneas) y se
 " comparan por nombre. X_main.cc no se toca.
 function! s:FuncName(sig) abort
   return matchstr(a:sig, '\%(operator\s*\S\{1,2}\|\h\w*\)\ze\s*(')
 endfunction
 
-" Líneas de firma en columna 0: 'decl' acaba en ');' y 'def' en ') {'.
+" Firmas en columna 0: 'decl' acaba en ');' y 'def' en ') {'. Pueden ocupar
+" varias líneas (las de continuación van sangradas); cada firma se devuelve
+" como un string con las líneas unidas por "\n".
 function! s:Signatures(lines, kind) abort
   let l:end = a:kind ==# 'decl' ? ';' : '{'
+  let l:close = ')\s*\%(const\)\=\s*' . l:end . '\s*$'
   let l:sigs = []
-  for l:line in a:lines
-    if l:line =~# '^\h' && l:line =~# ')\s*\%(const\)\=\s*' . l:end . '\s*$'
-          \ && l:line !~# '::' && s:FuncName(l:line) !~# '^\%(main\)\=$'
-      call add(l:sigs, l:line)
+  let l:i = 0
+  while l:i < len(a:lines)
+    let l:sig = [a:lines[l:i]]
+    let l:i += 1
+    if l:sig[0] !~# '^\h' || l:sig[0] !~# '('
+      continue
     endif
-  endfor
+    while l:sig[-1] !~# l:close && l:sig[-1] !~# '[;{}]\s*$'
+          \ && l:i < len(a:lines) && a:lines[l:i] =~# '^\s\+\S' && len(l:sig) < 10
+      call add(l:sig, a:lines[l:i])
+      let l:i += 1
+    endwhile
+    if l:sig[-1] =~# l:close && l:sig[0] !~# '\w::\~\=\%(operator\s*\S\{1,2}\|\h\w*\)\s*('
+          \ && s:FuncName(l:sig[0]) !~# '^\%(main\)\=$'
+      call add(l:sigs, join(l:sig, "\n"))
+    endif
+  endwhile
   return l:sigs
 endfunction
 
 " ¿Hay en lines una firma en columna 0 con ese nombre? (kind: 'decl' o 'def')
 function! s:Has(lines, name, kind) abort
   let l:body = a:kind ==# 'def' ? '[^;]*' : '.*'
-  let l:pat = '^\h' . l:body . '\<' . escape(a:name, '\.*$^~[]') . '\s*('
+  " Un 'friend' sangrado dentro de la clase también cuenta como declaración.
+  let l:start = a:kind ==# 'decl' ? '^\%(\h\|\s\+friend\>\)' : '^\h'
+  let l:pat = l:start . l:body . '\<' . escape(a:name, '\.*$^~[]') . '\s*('
   return !empty(filter(copy(a:lines), 'v:val =~# l:pat'))
 endfunction
 
@@ -87,7 +118,7 @@ function! s:SyncPair() abort
       let l:head = strpart(l:sig, 0, l:open)
       let l:tail = substitute(strpart(l:sig, l:open), '\s*=\s*[^,)]\+', '', 'g')
       let l:tail = substitute(l:tail, '\s*;\s*$', '', '')
-      call extend(l:theirs, ['', l:head . l:tail . ' {', '  // TODO', '}'])
+      call extend(l:theirs, [''] + s:DoxLines(l:sig) + split(l:head . l:tail . ' {', "\n") + ['  // TODO', '}'])
     endfor
   else
     " Declaración en el .h, justo antes del último #endif.
@@ -98,7 +129,7 @@ function! s:SyncPair() abort
       call remove(l:head, -1)
     endwhile
     for l:sig in l:missing
-      call extend(l:head, ['', substitute(l:sig, '\s*{\s*$', ';', '')])
+      call extend(l:head, [''] + split(substitute(l:sig, '\s*{\s*$', ';', ''), "\n"))
     endfor
     let l:theirs = l:head + [''] + l:theirs[l:endif :]
   endif
@@ -115,6 +146,78 @@ augroup sync_header_source
   autocmd!
   autocmd BufWritePost *.h,*.cc call s:SyncPair()
 augroup END
+
+" ---------- Comentario Doxygen de una función (:dox o <leader>D) ----------
+" Con el cursor en la firma (o dentro del cuerpo) de una función con la firma en
+" una sola línea y columna 0, inserta encima el bloque /** ... */ con un @param
+" por parámetro y @return si no devuelve void (ni es constructor/destructor).
+function! s:SplitParams(list) abort
+  let l:parts = []
+  let l:depth = 0
+  let l:cur = ''
+  for l:ch in split(a:list, '\zs')
+    if l:ch =~# '[(<\[{]'
+      let l:depth += 1
+    elseif l:ch =~# '[)>\]}]'
+      let l:depth -= 1
+    endif
+    if l:ch ==# ',' && l:depth == 0
+      call add(l:parts, l:cur)
+      let l:cur = ''
+    else
+      let l:cur .= l:ch
+    endif
+  endfor
+  call add(l:parts, l:cur)
+  return l:parts
+endfunction
+
+" Bloque /** ... */ mínimo para una firma (una o varias líneas unidas): TODO de
+" resumen, un @param por parámetro y @return si no devuelve void.
+function! s:DoxLines(sig) abort
+  let l:sig = substitute(substitute(a:sig, '\n\s*', ' ', 'g'), '\s\+$', '', '')
+  let l:open = stridx(l:sig, '(')
+  let l:close = strridx(l:sig, ')')
+  let l:rtype = substitute(strpart(l:sig, 0, l:open), '\s*\%(\h\w*::\)*[~]\=\h\w*\s*$', '', '')
+  let l:args = substitute(strpart(l:sig, l:open + 1, l:close - l:open - 1), '^\s*\|\s*$', '', 'g')
+  let l:out = ['/**', ' * TODO', ' *']
+  if l:args !=# '' && l:args !=# 'void'
+    for l:p in s:SplitParams(l:args)
+      let l:p = substitute(l:p, '\s*=.*$', '', '')
+      let l:p = substitute(l:p, '\s*\[[^\]]*\]\s*$', '', '')
+      let l:name = matchstr(l:p, '\h\w*\ze\s*$')
+      call add(l:out, ' * @param ' . l:name . ': TODO')
+    endfor
+  endif
+  if l:rtype !~# '^\s*\%(\%(static\|inline\|constexpr\|virtual\|explicit\)\s*\)*\%(void\)\=\s*$'
+    call add(l:out, ' * @return TODO')
+  endif
+  call add(l:out, ' */')
+  return l:out
+endfunction
+
+function! s:Doxygen() abort
+  let l:lnum = line('.')
+  while l:lnum > 0 && getline(l:lnum) !~# '^\h[^;]*(.*)\s*\%(const\)\=\s*{\s*$'
+    let l:lnum -= 1
+  endwhile
+  if l:lnum == 0
+    echo 'Dox: no encuentro una firma de función en una línea'
+    return
+  endif
+  if l:lnum > 1 && getline(l:lnum - 1) =~# '\*/\s*$'
+    echo 'Dox: la función ya tiene comentario'
+    return
+  endif
+  let l:out = s:DoxLines(getline(l:lnum))
+  call append(l:lnum - 1, l:out)
+  call cursor(l:lnum, 4)
+endfunction
+
+command! Dox call s:Doxygen()
+nnoremap <leader>D :Dox<CR>
+" :dox en minúscula (Vim exige mayúscula en los comandos propios, así que se expande a :Dox).
+cnoreabbrev <expr> dox (getcmdtype() ==# ":" && getcmdline() ==# "dox") ? "Dox" : "dox"
 
 " ---------- Plantilla para archivos Makefile nuevos ----------
 autocmd FileType make setlocal noexpandtab
