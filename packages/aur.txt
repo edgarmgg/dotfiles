@@ -1,5 +1,6 @@
 bibata-cursor-theme-bin
 linux-wallpaperengine-v3-bin
+mcomix
 networkmanager-fortisslvpn
 steamcmd
 tmatrix
