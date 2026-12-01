@@ -177,7 +177,24 @@ endfunction
 function! s:DoxLines(sig) abort
   let l:sig = substitute(substitute(a:sig, '\n\s*', ' ', 'g'), '\s\+$', '', '')
   let l:open = stridx(l:sig, '(')
-  let l:close = strridx(l:sig, ')')
+  " Paréntesis que cierra la lista de parámetros (no el último de la línea: en un
+  " constructor la lista de inicialización puede llevar más, p. ej. x_(x)).
+  let l:close = -1
+  let l:depth = 0
+  for l:i in range(l:open, len(l:sig) - 1)
+    if l:sig[l:i] ==# '('
+      let l:depth += 1
+    elseif l:sig[l:i] ==# ')'
+      let l:depth -= 1
+      if l:depth == 0
+        let l:close = l:i
+        break
+      endif
+    endif
+  endfor
+  if l:close < 0
+    let l:close = strridx(l:sig, ')')
+  endif
   let l:rtype = substitute(strpart(l:sig, 0, l:open), '\s*\%(\h\w*::\)*[~]\=\h\w*\s*$', '', '')
   let l:args = substitute(strpart(l:sig, l:open + 1, l:close - l:open - 1), '^\s*\|\s*$', '', 'g')
   let l:out = ['/**', ' * TODO', ' *']
@@ -198,18 +215,27 @@ endfunction
 
 function! s:Doxygen() abort
   let l:lnum = line('.')
-  while l:lnum > 0 && getline(l:lnum) !~# '^\h[^;]*(.*)\s*\%(const\)\=\s*{\s*$'
+  " Primera línea de la firma: en columna 0, con '(' y sin ';' (así vale también
+  " para constructores con la lista de inicialización en la línea siguiente).
+  while l:lnum > 0 && getline(l:lnum) !~# '^\h[^;]*('
     let l:lnum -= 1
   endwhile
   if l:lnum == 0
-    echo 'Dox: no encuentro una firma de función en una línea'
+    echo 'Dox: no encuentro una firma de función'
     return
   endif
+  " Une las líneas de la firma hasta la que abre el cuerpo '{'.
+  let l:sig = getline(l:lnum)
+  let l:last = l:lnum
+  while l:sig !~# '{' && l:last < line('$') && l:last < l:lnum + 6
+    let l:last += 1
+    let l:sig .= ' ' . trim(getline(l:last))
+  endwhile
   if l:lnum > 1 && getline(l:lnum - 1) =~# '\*/\s*$'
     echo 'Dox: la función ya tiene comentario'
     return
   endif
-  let l:out = s:DoxLines(getline(l:lnum))
+  let l:out = s:DoxLines(l:sig)
   call append(l:lnum - 1, l:out)
   call cursor(l:lnum, 4)
 endfunction
