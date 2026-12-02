@@ -209,6 +209,10 @@ function! s:DoxLines(sig) abort
   if l:rtype !~# '^\s*\%(\%(static\|inline\|constexpr\|virtual\|explicit\)\s*\)*\%(void\)\=\s*$'
     call add(l:out, ' * @return TODO')
   endif
+  " Sin @param ni @return no hace falta la línea ' *' separadora.
+  if l:out[-1] ==# ' *'
+    call remove(l:out, -1)
+  endif
   call add(l:out, ' */')
   return l:out
 endfunction
