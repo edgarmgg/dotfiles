@@ -219,6 +219,18 @@ endfunction
 
 function! s:Doxygen() abort
   let l:lnum = line('.')
+  " Cursor en la línea 'class X' / 'struct X' (no en un forward declaration):
+  " inserta encima /** @brief TODO */.
+  if getline(l:lnum) =~# '^\s*\%(class\|struct\)\s\+\h\w*[^;]*$'
+    if l:lnum > 1 && getline(l:lnum - 1) =~# '\*/\s*$'
+      echo 'Dox: la clase ya tiene comentario'
+      return
+    endif
+    let l:ind = matchstr(getline(l:lnum), '^\s*')
+    call append(l:lnum - 1, [l:ind . '/**', l:ind . ' * @brief TODO', l:ind . ' */'])
+    call cursor(l:lnum + 1, len(l:ind) + 12)
+    return
+  endif
   " Primera línea de la firma: en columna 0, con '(' y sin ';' (así vale también
   " para constructores con la lista de inicialización en la línea siguiente).
   while l:lnum > 0 && getline(l:lnum) !~# '^\h[^;]*('
