@@ -1,6 +1,6 @@
 add_newline = false
 
-format = "$username$hostname$directory$git_branch$git_status$character"
+format = "$username$hostname$directory$git_branch$character"
 
 [username]
 show_always = true

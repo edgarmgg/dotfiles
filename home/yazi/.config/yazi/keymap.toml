@@ -12,3 +12,28 @@ desc = "Entrar en carpeta o abrir archivo"
 on   = "<Enter>"
 run  = "plugin smart-enter"
 desc = "Entrar en carpeta o abrir archivo"
+
+[[mgr.prepend_keymap]]
+on   = "/"
+run  = "search --via=fd"
+desc = "Buscar archivos por nombre"
+
+[[mgr.prepend_keymap]]
+on   = "f"
+run  = "plugin jump-to-char"
+desc = "Saltar al archivo que empieza por una letra"
+
+[[mgr.prepend_keymap]]
+on   = "F"
+run  = "filter --smart"
+desc = "Filtrar archivos"
+
+[[mgr.prepend_keymap]]
+on   = "p"
+run  = "plugin smart-paste"
+desc = "Pegar en la carpeta resaltada"
+
+[[mgr.prepend_keymap]]
+on   = "C"
+run  = "plugin ouch"
+desc = "Comprimir con ouch"

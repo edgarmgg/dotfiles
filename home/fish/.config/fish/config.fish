@@ -9,15 +9,20 @@ if status is-interactive
     set -g fish_greeting
 
     # Alias que se mantienen: solo añaden color y no merece la pena verlos expandidos
-    alias ls 'ls --color=auto'
+    alias ls 'eza --icons --group-directories-first'
+    alias cat 'bat --paging=never'
     alias grep 'grep --color=auto'
-    alias tmatrix 'command tmatrix --mode=dense -C cyan -c default --fade -s 10 -f 0.3,1 -l 6,35 -G 5,20 -g 0,25'
+    alias cava 'tema-dms cava'
+    alias neo 'tema-dms neo'
+    alias compress 'ouch compress'
+    alias extract 'ouch decompress'
+    alias list 'ouch list'
 
     # Abreviaturas: se expanden a la vista al pulsar espacio o Enter,
     # así ves y puedes editar el comando real (equivalen a ~/.bashrc y ~/.bash_aliases)
     abbr -a ll 'ls -alF'
     abbr -a la 'ls -A'
-    abbr -a l 'ls -CF'
+    abbr -a l 'ls -F'
     abbr -a update 'sudo pacman -Syu'
     abbr -a autoremove 'sudo pacman -Rns (pacman -Qdtq)'
     abbr -a g++ 'g++ -std=c++17 -Wall -Wextra -Wpedantic -Wshadow -Wconversion'
@@ -54,3 +59,4 @@ set -g __done_notification_command 'set -l urgency normal; if test $exit_status 
 # Editor por defecto (Yazi, git, etc. lo leen de aquí; sin esto caen a vim).
 set -gx EDITOR nvim
 set -gx VISUAL nvim
+set -gx MANPAGER 'nvim +Man!'

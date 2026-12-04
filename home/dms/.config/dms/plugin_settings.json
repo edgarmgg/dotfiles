@@ -4,5 +4,33 @@
   },
   "sysMonitor": {
     "enabled": true
+  },
+  "cavaVisualizer": {
+    "enabled": true,
+    "vizMode": "bars",
+    "barCount": 64,
+    "barSpacing": 4,
+    "channels": "mono",
+    "orientation": "bottom",
+    "colorChoice": "gradient",
+    "opacity": 90
+  },
+  "dankHyprlandWindows": {
+    "enabled": true
+  },
+  "youtubeSearch": {
+    "enabled": true
+  },
+  "audioFx": {
+    "enabled": false,
+    "edge": "bottom"
+  },
+  "activateLinux": {
+    "enabled": true
+  },
+  "calculator": {
+    "enabled": true,
+    "trigger": "=",
+    "noTrigger": false
   }
 }

@@ -23,12 +23,20 @@ return {
   {
     "neovim/nvim-lspconfig",
     opts = {
+      -- Sin inlay hints (los `c:` grises antes de los argumentos).
+      inlay_hints = { enabled = false },
+      -- Sin plegado de bloques por LSP (el de treesitter se apaga en folds.lua).
+      folds = { enabled = false },
       servers = {
+        -- Sin hover con K (abría la ventana flotante de documentación sin querer).
+        ["*"] = {
+          keys = { { "K", false } },
+        },
         clangd = {
+          mason = false, -- usa el clangd del sistema, que Mason no lo instale
           cmd = {
             "clangd",
             "--background-index",
-            "--clang-tidy",
             "--header-insertion=iwyu",
             "--completion-style=detailed",
             "--function-arg-placeholders",

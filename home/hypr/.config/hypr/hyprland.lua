@@ -136,8 +136,7 @@ end
 hl.bind("ALT + Tab",         function() mover_escritorio(1) end, { repeating = true })
 hl.bind("ALT + SHIFT + Tab", function() mover_escritorio(-1) end, { repeating = true })
 hl.bind(mainMod .. " + V",          hl.dsp.exec_cmd("dms ipc call clipboard toggle"))
-hl.bind(mainMod .. " + B",          hl.dsp.exec_cmd(bin .. "fondos"))   -- selector de fondos de Wallpaper Engine
-hl.bind(mainMod .. " + SHIFT + B",  hl.dsp.exec_cmd(bin .. "workshop"))   -- web para buscar y bajar fondos del Workshop
+hl.bind(mainMod .. " + B",          hl.dsp.exec_cmd(bin .. "fondos"))   -- selector de fondos estáticos (~/Imágenes/wallpapers); pulsarlo otra vez lo cierra
 
 -- Ventanas
 hl.bind(mainMod .. " + Q",          hl.dsp.window.close())

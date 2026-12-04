@@ -10,7 +10,7 @@ cd "$REPO"
 
 # ---------------------------- Configuración ----------------------------
 # Un paquete de stow por herramienta (home/<paquete>)
-STOW_PKGS=(bash git vim nvim tmux fish ssh cava fastfetch yazi hypr kitty fuzzel btop starship)
+STOW_PKGS=(bash git vim nvim tmux eza fish ssh cava fastfetch yazi hypr kitty fuzzel btop starship)
 DEFAULT_STEPS=(pacman aur stow dms tpm fisher vimplug)
 
 # DMS reescribe sus ficheros y su carpeta tiene ACL para el greeter: se copia, no se enlaza
