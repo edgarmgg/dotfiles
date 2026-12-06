@@ -1,0 +1,80 @@
+/* Lanzador del modo Waybar (Super / Super+Espacio). Colores en colores.rasi (los genera matugen). */
+configuration {
+    modi: "drun,window,run";
+    show-icons: true;
+    icon-theme: "Adwaita";
+    drun-display-format: "{name}";
+    display-drun: "";
+    display-window: "";
+    display-run: "";
+    display-dmenu: "";
+    window-format: "{c}  {t}";
+    matching: "fuzzy";
+    sort: true;
+    sorting-method: "fzf";
+    hover-select: true;
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
+}
+
+@import "colores.rasi"
+
+* {
+    font: "JetBrainsMono Nerd Font 12";
+    background-color: transparent;
+    text-color: @texto;
+}
+
+window {
+    width: 560px;
+    location: north;
+    y-offset: 80px;
+    background-color: @fondo;
+    border: 1px solid;
+    border-color: @borde;
+    border-radius: 24px;
+    padding: 16px;
+}
+
+mainbox { spacing: 12px; children: [ inputbar, listview ]; }
+
+inputbar {
+    background-color: @contenedor;
+    border-radius: 999px;
+    padding: 10px 16px;
+    spacing: 10px;
+    children: [ prompt, entry ];
+}
+prompt { text-color: @acento; }
+entry { placeholder: "Buscar…"; placeholder-color: @texto-suave; cursor: text; }
+
+listview {
+    lines: 7;
+    columns: 1;
+    fixed-height: false;
+    scrollbar: false;
+    spacing: 4px;
+}
+
+element {
+    padding: 8px 14px;
+    border-radius: 999px;
+    spacing: 12px;
+}
+element-icon { size: 22px; vertical-align: 0.5; }
+element-text { vertical-align: 0.5; highlight: bold; }
+/* El tema por defecto de rofi pinta las filas normales/alternas: se anulan. */
+element normal.normal, element alternate.normal, element normal.active, element alternate.active,
+element normal.urgent, element alternate.urgent {
+    background-color: transparent;
+    text-color: @texto;
+}
+element selected.normal, element selected.active {
+    background-color: @acento;
+    text-color: @sobre-acento;
+}
+element-text selected { text-color: @sobre-acento; }
+element-icon, element-text { background-color: transparent; text-color: inherit; }
+
+message { background-color: @contenedor; border-radius: 16px; padding: 8px 14px; }
+textbox { text-color: @texto-suave; }

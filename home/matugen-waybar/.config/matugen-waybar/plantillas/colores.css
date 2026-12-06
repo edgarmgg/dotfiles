@@ -1,0 +1,13 @@
+/* Generado por matugen (`shell colores`): no editar, se reescribe al cambiar de fondo. */
+@define-color fondo         {{colors.surface.default.hex}};
+@define-color contenedor    {{colors.surface_container.default.hex}};
+@define-color contenedor_alto {{colors.surface_container_high.default.hex}};
+@define-color texto         {{colors.on_surface.default.hex}};
+@define-color texto_suave   {{colors.on_surface_variant.default.hex}};
+@define-color borde         {{colors.outline_variant.default.hex}};
+@define-color acento        {{colors.primary.default.hex}};
+@define-color sobre_acento  {{colors.on_primary.default.hex}};
+@define-color acento_suave  {{colors.primary_container.default.hex}};
+@define-color secundario    {{colors.secondary.default.hex}};
+@define-color terciario     {{colors.tertiary.default.hex}};
+@define-color error         {{colors.error.default.hex}};

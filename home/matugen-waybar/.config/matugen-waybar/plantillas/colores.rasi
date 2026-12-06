@@ -1,0 +1,10 @@
+/* Generado por matugen (`shell colores`): no editar, se reescribe al cambiar de fondo. */
+* {
+    fondo:        {{colors.surface.default.hex}}e6;
+    contenedor:   {{colors.surface_container_high.default.hex}};
+    texto:        {{colors.on_surface.default.hex}};
+    texto-suave:  {{colors.on_surface_variant.default.hex}};
+    borde:        {{colors.outline_variant.default.hex}};
+    acento:       {{colors.primary.default.hex}};
+    sobre-acento: {{colors.on_primary.default.hex}};
+}

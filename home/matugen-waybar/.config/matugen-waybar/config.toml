@@ -1,0 +1,39 @@
+# Colores del modo Waybar, sacados del fondo con matugen.
+# Lo usa `shell colores <imagen>` (nunca DMS, que tiene su propia configuración de matugen):
+#   matugen -c ~/.config/matugen-waybar/config.toml image <imagen> -m dark ...
+# Las rutas de salida con ~ las expande matugen. Las de ~/.cache/waybar-rice/ solo se usan en modo Waybar:
+# `shell` las copia a su sitio al activar ese modo y las vacía al volver a DMS.
+
+[config]
+
+[templates.waybar]
+input_path = "~/.config/matugen-waybar/plantillas/colores.css"
+output_path = "~/.config/waybar/colores.css"
+
+[templates.wlogout]
+input_path = "~/.config/matugen-waybar/plantillas/colores.css"
+output_path = "~/.config/wlogout/colores.css"
+
+[templates.swayosd]
+input_path = "~/.config/matugen-waybar/plantillas/colores.css"
+output_path = "~/.config/swayosd/colores.css"
+
+[templates.rofi]
+input_path = "~/.config/matugen-waybar/plantillas/colores.rasi"
+output_path = "~/.config/rofi/colores.rasi"
+
+[templates.mako]
+input_path = "~/.config/matugen-waybar/plantillas/mako"
+output_path = "~/.config/mako/config"
+
+[templates.kitty]
+input_path = "~/.config/matugen-waybar/plantillas/kitty.conf"
+output_path = "~/.cache/waybar-rice/kitty.conf"
+
+[templates.hyprland]
+input_path = "~/.config/matugen-waybar/plantillas/hyprland.lua"
+output_path = "~/.cache/waybar-rice/hyprland.lua"
+
+[templates.hyprlock]
+input_path = "~/.config/matugen-waybar/plantillas/hyprlock.conf"
+output_path = "~/.cache/waybar-rice/hyprlock.conf"

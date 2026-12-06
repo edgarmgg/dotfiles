@@ -1,0 +1,28 @@
+# Generado por matugen (`shell colores`) desde ~/.config/matugen-waybar/plantillas/mako: edita la plantilla, no este fichero.
+font=JetBrainsMono Nerd Font 11
+width=360
+height=160
+margin=12
+padding=14
+border-size=2
+border-radius=16
+icons=1
+max-icon-size=48
+default-timeout=6000
+layer=overlay
+anchor=top-right
+
+background-color={{colors.surface_container.default.hex}}ee
+text-color={{colors.on_surface.default.hex}}
+border-color={{colors.outline_variant.default.hex}}
+progress-color=over {{colors.primary_container.default.hex}}
+
+[urgency=low]
+border-color={{colors.outline_variant.default.hex}}
+
+[urgency=high]
+border-color={{colors.error.default.hex}}
+default-timeout=0
+
+[mode=no-molestar]
+invisible=1

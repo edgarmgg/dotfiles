@@ -1,0 +1,30 @@
+{
+    "label" : "lock",
+    "action" : "pidof hyprlock || $HOME/.local/bin/shell bloquear",
+    "text" : "Bloquear",
+    "keybind" : "b"
+}
+{
+    "label" : "logout",
+    "action" : "uwsm stop",
+    "text" : "Cerrar sesión",
+    "keybind" : "c"
+}
+{
+    "label" : "suspend",
+    "action" : "systemctl suspend",
+    "text" : "Suspender",
+    "keybind" : "s"
+}
+{
+    "label" : "reboot",
+    "action" : "systemctl reboot",
+    "text" : "Reiniciar",
+    "keybind" : "r"
+}
+{
+    "label" : "shutdown",
+    "action" : "systemctl poweroff",
+    "text" : "Apagar",
+    "keybind" : "a"
+}

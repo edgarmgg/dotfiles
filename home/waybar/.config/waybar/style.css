@@ -1,0 +1,117 @@
+/* Barra flotante de "pastillas". Los colores (@fondo, @acento...) vienen de colores.css, que genera matugen
+   a partir del fondo de pantalla (`shell colores`). Waybar recarga este fichero solo al guardarlo. */
+@import "colores.css";
+
+* {
+    font-family: "JetBrainsMono Nerd Font", "JetBrainsMono NFM", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+}
+
+window#waybar {
+    background: transparent;
+    color: @texto;
+}
+
+tooltip {
+    background: alpha(@contenedor, 0.95);
+    border: 1px solid @borde;
+    border-radius: 12px;
+}
+tooltip label { color: @texto; padding: 4px; }
+
+/* ---- Pastillas ---- */
+#izquierda, #centro, #sistema, #mpris, #tray, #custom-apagar {
+    background: alpha(@fondo, 0.82);
+    border: 1px solid alpha(@borde, 0.6);
+    border-radius: 999px;
+    padding: 0 14px;
+    box-shadow: 0 2px 8px alpha(black, 0.35);
+    transition: background 200ms ease, border-color 200ms ease;
+}
+#izquierda:hover, #centro:hover, #sistema:hover, #mpris:hover, #tray:hover {
+    border-color: alpha(@acento, 0.6);
+}
+#izquierda { padding-left: 6px; }
+
+/* ---- Lanzador ---- */
+#custom-lanzador {
+    color: @sobre_acento;
+    background: @acento;
+    border-radius: 999px;
+    padding: 0 10px;
+    margin: 5px 8px 5px 0;
+    font-size: 15px;
+    transition: background 200ms ease;
+}
+#custom-lanzador:hover { background: @terciario; }
+
+/* ---- Escritorios ---- */
+#workspaces button {
+    color: @texto_suave;
+    padding: 0 6px;
+    margin: 6px 1px;
+    border-radius: 999px;
+    background: transparent;
+    transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+#workspaces button.empty { color: alpha(@texto_suave, 0.45); }
+#workspaces button.active {
+    color: @sobre_acento;
+    background: @acento;
+    padding: 0 14px;
+}
+#workspaces button.urgent { color: @error; }
+#workspaces button:hover {
+    color: @texto;
+    background: alpha(@acento, 0.2);
+    box-shadow: none;
+}
+
+#window {
+    color: @texto_suave;
+    font-weight: 500;
+    padding: 0 6px 0 10px;
+}
+window#waybar.empty #window { padding: 0; }
+
+/* ---- Reloj ---- */
+#clock { color: @texto; font-weight: 700; padding: 0 4px; }
+
+/* ---- Música ---- */
+#mpris { color: @secundario; }
+#mpris.paused { color: @texto_suave; }
+
+/* ---- Sistema ---- */
+#wireplumber, #network, #battery { padding: 0 8px; }
+#wireplumber { color: @acento; }
+#wireplumber.muted { color: @texto_suave; }
+#network { color: @secundario; }
+#network.disconnected { color: @error; }
+#battery { color: @terciario; }
+#battery.charging, #battery.plugged { color: @acento; }
+#battery.aviso:not(.charging) { color: @error; }
+#battery.critico:not(.charging) {
+    color: @sobre_acento;
+    background: @error;
+    border-radius: 999px;
+    animation: parpadeo 1s ease-in-out infinite alternate;
+}
+@keyframes parpadeo { to { background: alpha(@error, 0.3); } }
+
+/* ---- Bandeja y apagado ---- */
+#tray { padding: 0 12px; }
+#tray > .needs-attention { color: @error; }
+
+#custom-apagar {
+    color: @error;
+    padding: 0 14px 0 12px;
+    font-size: 15px;
+}
+#custom-apagar:hover {
+    color: @sobre_acento;
+    background: @error;
+}

@@ -1,0 +1,19 @@
+/* Ventanitas de volumen y brillo del modo Waybar. Colores en colores.css (matugen). */
+@import "colores.css";
+
+window#osd {
+    background: alpha(@fondo, 0.9);
+    border: 1px solid alpha(@borde, 0.6);
+    border-radius: 999px;
+    padding: 12px 20px;
+}
+
+#container { margin: 4px; }
+
+image, label { color: @texto; }
+
+progressbar:disabled, image:disabled { opacity: 0.5; }
+
+progressbar, trough { min-height: 6px; border-radius: 999px; }
+trough { background: alpha(@texto_suave, 0.25); }
+progress { background: @acento; border-radius: 999px; }

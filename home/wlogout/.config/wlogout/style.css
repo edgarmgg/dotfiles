@@ -1,0 +1,36 @@
+/* Menú de apagado del modo Waybar (Super+Escape o el botón ⏻ de la barra). Colores en colores.css (matugen). */
+@import "colores.css";
+
+* {
+    font-family: "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    background-image: none;
+    box-shadow: none;
+}
+
+window { background-color: alpha(@fondo, 0.75); }
+
+button {
+    color: @texto;
+    background-color: alpha(@contenedor, 0.9);
+    background-repeat: no-repeat;
+    background-position: center 40%;
+    background-size: 22%;
+    border: 1px solid alpha(@borde, 0.6);
+    border-radius: 28px;
+    margin: 220px 10px;
+    padding-top: 90px;
+    transition: all 200ms ease;
+}
+button:hover, button:focus {
+    color: @sobre_acento;
+    background-color: @acento;
+    border-color: @acento;
+}
+
+#lock     { background-image: image(url("/usr/share/wlogout/icons/lock.png")); }
+#logout   { background-image: image(url("/usr/share/wlogout/icons/logout.png")); }
+#suspend  { background-image: image(url("/usr/share/wlogout/icons/suspend.png")); }
+#reboot   { background-image: image(url("/usr/share/wlogout/icons/reboot.png")); }
+#shutdown { background-image: image(url("/usr/share/wlogout/icons/shutdown.png")); }
