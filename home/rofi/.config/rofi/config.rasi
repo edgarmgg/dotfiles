@@ -20,7 +20,7 @@ configuration {
 @import "colores.rasi"
 
 * {
-    font: "JetBrainsMono Nerd Font 12";
+    font: "DejaVuSansM Nerd Font 12";
     background-color: transparent;
     text-color: @texto;
 }

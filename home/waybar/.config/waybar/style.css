@@ -4,7 +4,7 @@
 @import "colores.css";
 
 * {
-    font-family: "JetBrainsMono Nerd Font Mono", "JetBrainsMono NFM", monospace;
+    font-family: "DejaVuSansM Nerd Font Mono", monospace;
     font-size: 14px;
     min-height: 0;
     border: none;
@@ -62,7 +62,7 @@ tooltip label { color: @texto; padding: 4px; }
 
 /* Iconos con la variante Propo (la Mono los encoge a una celda) */
 #custom-lanzador, #custom-vpn, #battery, #network, #bluetooth, #wireplumber {
-    font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono NFP";
+    font-family: "DejaVuSansM Nerd Font Propo";
 }
 
 #window {
@@ -71,7 +71,7 @@ tooltip label { color: @texto; padding: 4px; }
 }
 window#waybar.empty /* Iconos con la variante Propo (la Mono los encoge a una celda) */
 #custom-lanzador, #custom-vpn, #battery, #network, #bluetooth, #wireplumber {
-    font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono NFP";
+    font-family: "DejaVuSansM Nerd Font Propo";
 }
 
 #window { padding: 0; }
