@@ -1,4 +1,6 @@
-" Compartido por Vim (~/.vimrc) y Neovim (lua/config/autocmds.lua).
+" Herramientas de C++, compartidas por Vim (~/.vimrc) y Neovim (init.lua).
+" Los autocmds de aquí solo saltan con *.cc, *.h y Makefile; los atajos que
+" dependen del lenguaje van en ~/.vim/after/ftplugin/<lenguaje>.vim.
 " ---------- Plantilla para archivos .cc, .h y Makefile nuevos ----------
 " Marcadores: %FILE% nombre, %DATE% fecha, %GUARD% guard de cabecera
 " (p02_euclides.h -> P02_EUCLIDES_H_), %EMAIL% email leído de ~/.vim/email.local
@@ -220,7 +222,9 @@ function! s:DoxLines(sig) abort
   return l:out
 endfunction
 
-function! s:Doxygen() abort
+" Global (no s:) para poder llamarla desde after/ftplugin/cpp.vim, que define
+" :Dox y <leader>D solo en los buffers de C/C++.
+function! CcToolsDox() abort
   let l:lnum = line('.')
   " Cursor en la línea 'class X' / 'struct X' (no en un forward declaration):
   " inserta encima /** @brief TODO */.
@@ -259,20 +263,8 @@ function! s:Doxygen() abort
   call cursor(l:lnum, 4)
 endfunction
 
-command! Dox call s:Doxygen()
-nnoremap <leader>D :Dox<CR>
-" :dox en minúscula (Vim exige mayúscula en los comandos propios, así que se expande a :Dox).
-cnoreabbrev <expr> dox (getcmdtype() ==# ":" && getcmdline() ==# "dox") ? "Dox" : "dox"
-
 " ---------- Plantilla para archivos Makefile nuevos ----------
-autocmd FileType make setlocal noexpandtab
 augroup make_template
   autocmd!
   autocmd BufNewFile Makefile,makefile,GNUmakefile,*.mk call s:ApplyTemplate('makefile.template')
 augroup END
-
-" ---------- Erratas típicas de Shift (:Q, :W, :Wq, :WQ) ----------
-command! -bang Q quit<bang>
-command! -bang W write<bang>
-command! -bang Wq wq<bang>
-command! -bang WQ wq<bang>

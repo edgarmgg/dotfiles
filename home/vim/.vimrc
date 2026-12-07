@@ -58,10 +58,15 @@ autocmd BufReadPost *
      \   exe "normal! g`\"" |
      \ endif
 
-" ---------- Plantillas, sync .h/.cc, Makefile y erratas (compartido con Neovim) ----------
-if filereadable(expand('~/.vim/cc-tools.vim'))
-  source ~/.vim/cc-tools.vim
-endif
+" ---------- Config compartida con Neovim ----------
+" common.vim: para todos los lenguajes (erratas :W, :Q...).
+" cc-tools.vim: plantillas y sync .h/.cc de C++ (solo salta con *.cc, *.h, Makefile).
+" Lo de cada lenguaje va en ~/.vim/after/ftplugin/<lenguaje>.vim (Vim lo carga solo).
+for s:f in ['common.vim', 'cc-tools.vim']
+  if filereadable(expand('~/.vim/' . s:f))
+    execute 'source ~/.vim/' . s:f
+  endif
+endfor
 
 " ---------- Plugins (vim-plug lo instala install.sh) ----------
 if filereadable(expand('~/.vim/autoload/plug.vim'))
