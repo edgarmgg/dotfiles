@@ -15,7 +15,10 @@ function! s:ApplyTemplate(template) abort
   silent! %s#%GUARD%#\=l:guard#ge
   let l:base = fnamemodify(l:name, ':r')
   let l:brief = ''
-  if l:base !~# '_main$'
+  if a:template ==# 'makefile.template'
+    " Makefile: el TARGET es el nombre de la carpeta, así que el brief también.
+    let l:brief = 'Builds the ' . fnamemodify(expand('%:p:h'), ':t') . ' program'
+  elseif l:base !~# '_main$'
     let l:what = expand('%:e') ==# 'h' ? 'Declarations' : 'Definitions'
     let l:brief = l:what . ' of the functions and classes used in "' . l:base . '_main.cc"'
   endif
