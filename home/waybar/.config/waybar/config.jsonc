@@ -1,31 +1,32 @@
-// Barra del modo Waybar (`shell waybar`). Estilo en style.css; colores en colores.css (los genera matugen).
+// Barra del modo Waybar (`shell waybar`), imitando la barra de islas de DMS. Estilo en style.css;
+// colores en colores.css (los genera `shell colores`).
 // Recargar tras editar: pkill -SIGUSR2 waybar
 {
   "layer": "top",
   "position": "top",
-  "height": 38,
-  "margin-top": 8,
-  "margin-left": 16,
-  "margin-right": 16,
-  "spacing": 8,
+  "height": 52,
+  "margin-top": 7,
+  "margin-left": 15,
+  "margin-right": 15,
+  "spacing": 0,
   "reload_style_on_change": true,
 
   "modules-left": ["group/izquierda"],
   "modules-center": ["group/centro"],
-  "modules-right": ["mpris", "group/sistema", "tray", "custom/apagar"],
+  "modules-right": ["group/derecha"],
 
-  // Cada grupo es una "pastilla" (ver style.css).
+  // Cada grupo es una isla (ver style.css).
   "group/izquierda": {
     "orientation": "horizontal",
     "modules": ["custom/lanzador", "hyprland/workspaces", "hyprland/window"]
   },
   "group/centro": {
     "orientation": "horizontal",
-    "modules": ["clock"]
+    "modules": ["custom/cava", "clock"]
   },
-  "group/sistema": {
+  "group/derecha": {
     "orientation": "horizontal",
-    "modules": ["wireplumber", "network", "battery"]
+    "modules": ["tray", "custom/vpn", "battery", "network", "bluetooth", "wireplumber"]
   },
 
   "custom/lanzador": {
@@ -34,81 +35,89 @@
     "on-click": "pkill -x rofi || rofi -show drun"
   },
 
+  // Solo escritorios ocupados, como un punto dibujado en style.css (DMS: showOccupiedWorkspacesOnly + estilo puntos).
   "hyprland/workspaces": {
-    "format": "{icon}",
-    "format-icons": { "active": "●", "default": "●", "empty": "○" },
-    "persistent-workspaces": { "*": 5 },
+    "format": "",
     "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
     "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
   },
 
+  // Modo compacto de DMS: icono y nombre de la aplicación.
   "hyprland/window": {
-    "format": "{title}",
-    "max-length": 45,
-    "separate-outputs": true,
-    "rewrite": { "": "Escritorio" }
+    "format": "{initialClass}",
+    "icon": true,
+    "icon-size": 18,
+    "max-length": 24,
+    "separate-outputs": true
+  },
+
+  "custom/cava": {
+    "exec": "~/.config/waybar/scripts/cava.sh 6",
+    "format": "{}",
+    "tooltip": false,
+    "on-click": "playerctl play-pause",
+    "on-scroll-up": "playerctl next",
+    "on-scroll-down": "playerctl previous"
   },
 
   "clock": {
-    "format": "{:%H:%M}",
-    "format-alt": "{:%A %d de %B  %H:%M}",
-    "locale": "es_ES.UTF-8",
+    "format": "{:L%H:%M · %a %d}",
+    "format-alt": "{:L%A %d de %B · %H:%M}",
+    "locale": "es_ES.utf8",
     "tooltip-format": "<tt>{calendar}</tt>",
     "calendar": {
       "mode": "month",
-      "weeks-pos": "",
       "on-scroll": 1,
-      "format": {
-        "months": "<b>{}</b>",
-        "today": "<span color='#ffffff'><b><u>{}</u></b></span>"
-      }
+      "format": { "months": "<b>{}</b>", "today": "<b><u>{}</u></b>" }
     },
     "actions": { "on-scroll-up": "shift_up", "on-scroll-down": "shift_down" }
   },
 
-  // Lo que suena (music, mpv, Firefox...) por MPRIS. Clic: pausa; rueda: siguiente/anterior.
-  "mpris": {
-    "format": "{player_icon}  {title} · {artist}",
-    "format-paused": "{status_icon}  {title}",
-    "title-len": 28,
-    "artist-len": 18,
-    "player-icons": { "default": "󰎆", "firefox": "󰈹", "mpv": "" },
-    "status-icons": { "paused": "󰏤" },
-    "on-scroll-up": "playerctl next",
-    "on-scroll-down": "playerctl previous",
-    "tooltip-format": "{player}: {title} · {artist}"
-  },
+  "tray": { "icon-size": 18, "spacing": 12 },
 
-  "wireplumber": {
-    "format": "{icon} {volume}%",
-    "format-muted": "󰝟 mute",
-    "format-icons": ["󰕿", "󰖀", "󰕾"],
-    "scroll-step": 5,
-    "on-click": "swayosd-client --output-volume mute-toggle"
-  },
-
-  "network": {
-    "format-wifi": "󰤨 {essid}",
-    "format-ethernet": "󰈀 cable",
-    "format-disconnected": "󰤭 sin red",
-    "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}",
-    "on-click": "kitty -e nmtui"
+  "custom/vpn": {
+    "exec": "~/.config/waybar/scripts/vpn.sh",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 8,
+    "on-click": "~/.config/waybar/scripts/vpn.sh toggle"
   },
 
   "battery": {
     "states": { "aviso": 25, "critico": 10 },
     "format": "{icon} {capacity}%",
-    "format-charging": "󰂄 {capacity}%",
-    "format-plugged": "󰚥 {capacity}%",
-    "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
+    "format-charging": "󰢟 {capacity}%",
+    "format-plugged": "󰢟 {capacity}%",
+    "format-icons": ["󰂎", "󰁻", "󰁽", "󰁿", "󰂁", "󰁹"],
     "tooltip-format": "{timeTo}"
   },
 
-  "tray": { "icon-size": 16, "spacing": 10 },
+  "network": {
+    "format-wifi": "{icon}",
+    "format-ethernet": "󰌗",
+    "format-disconnected": "󰤭",
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}",
+    "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
+    "on-click": "kitty -e nmtui"
+  },
 
-  "custom/apagar": {
-    "format": "⏻",
-    "tooltip": false,
-    "on-click": "pkill -x wlogout || wlogout -b 5 -p layer-shell"
+  "bluetooth": {
+    "format": "󰂯",
+    "format-off": "󰂲",
+    "format-disabled": "󰂲",
+    "format-connected": "󰂱",
+    "tooltip-format-connected": "{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}",
+    "on-click": "kitty -e bluetoothctl"
+  },
+
+  "wireplumber": {
+    "format": "{icon}",
+    "format-muted": "󰟎",
+    "format-icons": ["󰋋"],
+    "tooltip-format": "{node_name}: {volume}%",
+    "scroll-step": 5,
+    "on-click": "swayosd-client --output-volume mute-toggle"
   }
 }

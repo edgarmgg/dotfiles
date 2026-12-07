@@ -5,6 +5,7 @@
 @define-color texto         {{colors.on_surface.default.hex}};
 @define-color texto_suave   {{colors.on_surface_variant.default.hex}};
 @define-color borde         {{colors.outline_variant.default.hex}};
+@define-color contorno      {{colors.outline.default.hex}};
 @define-color acento        {{colors.primary.default.hex}};
 @define-color sobre_acento  {{colors.on_primary.default.hex}};
 @define-color acento_suave  {{colors.primary_container.default.hex}};

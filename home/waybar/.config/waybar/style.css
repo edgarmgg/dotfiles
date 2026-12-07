@@ -1,11 +1,11 @@
-/* Barra flotante de "pastillas". Los colores (@fondo, @acento...) vienen de colores.css, que genera matugen
-   a partir del fondo de pantalla (`shell colores`). Waybar recarga este fichero solo al guardarlo. */
+/* Barra de islas al estilo de DMS. Los colores (@fondo, @acento...) vienen de colores.css, que genera
+   `shell colores` (tema de DMS asignado al fondo o matugen). Waybar recarga este fichero al guardarlo.
+   Medidas sacadas de la barra de DMS: islas de 52 px, esquinas de 18 px, fondo negro al 15 %, iconos ×1.35. */
 @import "colores.css";
 
 * {
-    font-family: "JetBrainsMono Nerd Font", "JetBrainsMono NFM", sans-serif;
-    font-size: 13px;
-    font-weight: 600;
+    font-family: "JetBrainsMono Nerd Font Mono", "JetBrainsMono NFM", monospace;
+    font-size: 14px;
     min-height: 0;
     border: none;
     border-radius: 0;
@@ -17,101 +17,90 @@ window#waybar {
 }
 
 tooltip {
-    background: alpha(@contenedor, 0.95);
+    background: alpha(@contenedor, 0.96);
     border: 1px solid @borde;
-    border-radius: 12px;
+    border-radius: 14px;
 }
 tooltip label { color: @texto; padding: 4px; }
 
-/* ---- Pastillas ---- */
-#izquierda, #centro, #sistema, #mpris, #tray, #custom-apagar {
-    background: alpha(@fondo, 0.82);
-    border: 1px solid alpha(@borde, 0.6);
-    border-radius: 999px;
-    padding: 0 14px;
-    box-shadow: 0 2px 8px alpha(black, 0.35);
-    transition: background 200ms ease, border-color 200ms ease;
-}
-#izquierda:hover, #centro:hover, #sistema:hover, #mpris:hover, #tray:hover {
-    border-color: alpha(@acento, 0.6);
-}
-#izquierda { padding-left: 6px; }
-
-/* ---- Lanzador ---- */
-#custom-lanzador {
-    color: @sobre_acento;
-    background: @acento;
-    border-radius: 999px;
-    padding: 0 10px;
-    margin: 5px 8px 5px 0;
-    font-size: 15px;
+/* ---- Islas ---- */
+#izquierda, #centro, #derecha {
+    background: alpha(black, 0.15);
+    border-radius: 18px;
+    padding: 0 16px;
     transition: background 200ms ease;
 }
-#custom-lanzador:hover { background: @terciario; }
+#izquierda:hover, #centro:hover, #derecha:hover { background: alpha(black, 0.25); }
+#izquierda { padding-left: 14px; }
 
-/* ---- Escritorios ---- */
+/* ---- Lanzador (logo de Arch) ---- */
+#custom-lanzador {
+    color: @acento;
+    font-size: 30px;
+    padding: 0 12px 0 2px;
+    transition: color 200ms ease;
+}
+#custom-lanzador:hover { color: @texto; }
+
+/* ---- Escritorios: puntos ---- */
+#workspaces { margin: 0 4px; }
 #workspaces button {
-    color: @texto_suave;
-    padding: 0 6px;
-    margin: 6px 1px;
+    min-width: 14px;
+    min-height: 14px;
+    margin: 19px 3px;   /* (52 - 14) / 2: si no, el botón se estira a todo el alto */
+    padding: 0;
     border-radius: 999px;
-    background: transparent;
-    transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-#workspaces button.empty { color: alpha(@texto_suave, 0.45); }
-#workspaces button.active {
-    color: @sobre_acento;
-    background: @acento;
-    padding: 0 14px;
-}
-#workspaces button.urgent { color: @error; }
-#workspaces button:hover {
-    color: @texto;
-    background: alpha(@acento, 0.2);
+    background: alpha(@contorno, 0.55);
     box-shadow: none;
+    transition: all 250ms ease;
+}
+/* La etiqueta va vacía, pero `*` le da 14 px de letra y su alto de línea estiraría el punto. */
+#workspaces button label { padding: 0; font-size: 1px; }
+#workspaces button.active { background: @acento; min-width: 18px; min-height: 18px; margin: 17px 3px; }
+#workspaces button.urgent { background: @error; }
+#workspaces button:hover { background: @texto; }
+
+/* Iconos con la variante Propo (la Mono los encoge a una celda) */
+#custom-lanzador, #custom-vpn, #battery, #network, #bluetooth, #wireplumber {
+    font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono NFP";
 }
 
 #window {
     color: @texto_suave;
-    font-weight: 500;
-    padding: 0 6px 0 10px;
+    padding-left: 12px;
 }
-window#waybar.empty #window { padding: 0; }
-
-/* ---- Reloj ---- */
-#clock { color: @texto; font-weight: 700; padding: 0 4px; }
-
-/* ---- Música ---- */
-#mpris { color: @secundario; }
-#mpris.paused { color: @texto_suave; }
-
-/* ---- Sistema ---- */
-#wireplumber, #network, #battery { padding: 0 8px; }
-#wireplumber { color: @acento; }
-#wireplumber.muted { color: @texto_suave; }
-#network { color: @secundario; }
-#network.disconnected { color: @error; }
-#battery { color: @terciario; }
-#battery.charging, #battery.plugged { color: @acento; }
-#battery.aviso:not(.charging) { color: @error; }
-#battery.critico:not(.charging) {
-    color: @sobre_acento;
-    background: @error;
-    border-radius: 999px;
-    animation: parpadeo 1s ease-in-out infinite alternate;
+window#waybar.empty /* Iconos con la variante Propo (la Mono los encoge a una celda) */
+#custom-lanzador, #custom-vpn, #battery, #network, #bluetooth, #wireplumber {
+    font-family: "JetBrainsMono Nerd Font Propo", "JetBrainsMono NFP";
 }
-@keyframes parpadeo { to { background: alpha(@error, 0.3); } }
 
-/* ---- Bandeja y apagado ---- */
-#tray { padding: 0 12px; }
+#window { padding: 0; }
+
+/* ---- Centro: visualizador y reloj ---- */
+#custom-cava {
+    color: @acento;
+    font-size: 12px;
+    letter-spacing: 1px;
+    padding-right: 14px;
+}
+#clock { color: @texto; padding: 0 2px; }
+
+/* ---- Derecha ---- */
+#tray, #custom-vpn, #battery, #network, #bluetooth, #wireplumber { padding: 0 9px; }
 #tray > .needs-attention { color: @error; }
 
-#custom-apagar {
-    color: @error;
-    padding: 0 14px 0 12px;
-    font-size: 15px;
-}
-#custom-apagar:hover {
-    color: @sobre_acento;
-    background: @error;
-}
+#custom-vpn { font-size: 20px; }
+#custom-vpn.off { color: @contorno; }
+#custom-vpn.on { color: @acento; }
+
+#battery { color: @acento; font-size: 13px; }
+#battery.aviso:not(.charging) { color: @error; }
+#battery.critico:not(.charging) { color: @sobre_acento; background: @error; border-radius: 10px; }
+
+#network, #bluetooth, #wireplumber { font-size: 20px; }
+#network { color: @acento; }
+#network.disconnected { color: @contorno; }
+#bluetooth { color: @texto; }
+#bluetooth.off, #bluetooth.disabled { color: @contorno; }
+#wireplumber { color: @acento; padding-right: 2px; }
+#wireplumber.muted { color: @contorno; }
