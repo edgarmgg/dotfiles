@@ -10,6 +10,7 @@ if status is-interactive
 
     # Alias que se mantienen: solo añaden color y no merece la pena verlos expandidos
     alias ls 'eza --icons --group-directories-first'
+    alias tree 'eza --tree --icons --group-directories-first'
     alias cat 'bat --paging=never'
     alias grep 'grep --color=auto'
     alias cava 'tema-dms cava'
@@ -38,6 +39,13 @@ if status is-interactive
     # Prompt: lee ~/.config/starship.toml, el mismo que usa bash
     if command -q starship
         starship init fish | source
+        # Prompt transitorio: al ejecutar un comando, la línea vieja conserva
+        # el prompt izquierdo pero pierde el derecho (la hora), para que no
+        # queden horas sueltas descolocadas al redimensionar la ventana
+        function starship_transient_prompt_func
+            starship prompt $argv
+        end
+        enable_transience
     end
 
     # zoxide: `cd dir` salta al directorio más usado que coincida (aprende con cada cd); `cdi` es la versión interactiva (fzf)
