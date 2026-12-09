@@ -46,6 +46,22 @@ if status is-interactive
             starship prompt $argv
         end
         enable_transience
+
+        # Color de acento de DMS en el prompt: antes de cada prompt, si DMS
+        # cambió sus colores (fondo nuevo) después de la última vez, copia su
+        # color principal a la línea `acento = "..."` de la paleta [palettes.dms]
+        # de la config de starship. Solo afecta a configs que tengan esa paleta.
+        function __starship_color_dms --on-event fish_prompt
+            set -l cfg ~/.config/starship.toml
+            set -q STARSHIP_CONFIG; and set cfg $STARSHIP_CONFIG
+            set -l json ~/.cache/dms/dms-colors.json
+            test -f $json -a -f $cfg; or return
+            test $json -nt $cfg; or return
+            grep -q '^\[palettes\.dms\]' $cfg; or return
+            set -l color (jq -r '.colors[.mode].primary' $json 2>/dev/null)
+            string match -qr '^#[0-9a-fA-F]{6}$' -- $color; or return
+            sed -i --follow-symlinks "s/^acento = .*/acento = \"$color\"/" $cfg
+        end
     end
 
     # zoxide: `cd dir` salta al directorio más usado que coincida (aprende con cada cd); `cdi` es la versión interactiva (fzf)
