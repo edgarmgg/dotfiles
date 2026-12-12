@@ -1,17 +1,87 @@
-add_newline = false
+add_newline = true
 
-format = "$username$hostname$directory$git_branch$character"
+format = """
+$username$hostname$directory$git_branch$git_state$git_status$c$python$rust$jobs
+$character"""
+
+right_format = "$cmd_duration$status$time"
 
 [username]
-show_always = true
 format = "[$user]($style)"
 style_user = "bold green"
+style_root = "bold red"
+show_always = false
 
 [hostname]
-ssh_only = false
-format = "[@thinkpad](bold green) "
-disabled = false
+ssh_only = true
+format = "[@$hostname]($style) "
+style = "bold green"
 
 [directory]
-truncation_length = 1
-truncate_to_repo = false
+truncation_length = 3
+truncation_symbol = "…/"
+truncate_to_repo = true
+read_only = " 󰌾"
+format = "[ $path]($style)[$read_only]($read_only_style) "
+style = "bold cyan"
+
+[git_branch]
+format = "[$symbol$branch]($style) "
+symbol = " "
+style = "bold purple"
+
+[git_status]
+format = '([$all_status$ahead_behind]($style) )'
+style = "bold yellow"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕⇡${ahead_count}⇣${behind_count}"
+conflicted = "=${count}"
+untracked = "?${count}"
+modified = "!${count}"
+staged = "+${count}"
+deleted = "✘${count}"
+
+[git_state]
+format = '[\($state( $progress_current/$progress_total)\)]($style) '
+
+[c]
+format = "[$symbol($version )]($style)"
+symbol = " "
+style = "bold blue"
+detect_extensions = ["c", "cc", "cpp", "h", "hpp"]
+detect_files = ["Makefile", "CMakeLists.txt"]
+
+[python]
+format = '[${symbol}${version}( \($virtualenv\))]($style) '
+symbol = " "
+
+[rust]
+format = "[$symbol($version )]($style)"
+symbol = " "
+
+[jobs]
+format = "[$symbol$number]($style) "
+symbol = "✦"
+
+# Solo aparece si el comando tardó más de 3 s
+[cmd_duration]
+min_time = 3000
+format = "[⏱ $duration]($style) "
+style = "yellow"
+
+# Solo aparece si el último comando falló
+[status]
+disabled = false
+format = "[✘ $status]($style) "
+style = "bold red"
+
+[time]
+disabled = false
+format = "[$time]($style)"
+time_format = "%H:%M"
+style = "dimmed white"
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
