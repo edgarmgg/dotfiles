@@ -1,8 +1,8 @@
-function fetch --description 'fetch con el color accent del tema de DMS (cambia en vivo sin reiniciar)'
+function fetch --description 'fetch con el color accent del tema de Caelestia (cambia en vivo sin reiniciar)'
     # `fetch` rechaza RGB (38;2;...) pero acepta 38;5;N. Usamos siempre el
     # índice 200 de la paleta de 256 colores (en ~/.config/fetch/config) y
     # redefinimos ese índice en la terminal con la secuencia OSC 4 cada vez
-    # que cambia el color primary de DMS. Así `fetch` no se reinicia y la
+    # que cambia el color primary de Caelestia. Así `fetch` no se reinicia y la
     # animación sigue girando por donde iba. Al salir se restaura el índice
     # con OSC 104. El logo usa ~/.config/fetch/logo.txt (sin colores propios)
     # para que respete logo_outer/logo_inner.
@@ -15,12 +15,12 @@ function fetch --description 'fetch con el color accent del tema de DMS (cambia 
     set -l watcher '
 import json, os, sys, time
 
-colors = os.environ.get("FETCH_COLORS_FILE") or os.path.expanduser("~/.cache/dms/dms-colors.json")
+colors = os.environ.get("FETCH_COLORS_FILE") or os.path.expanduser("~/.local/state/caelestia/scheme.json")
 
 def hexcol():
     try:
         d = json.load(open(colors))
-        return d["colors"][d.get("mode", "dark")]["primary"].lstrip("#")
+        return d["colours"]["primary"].lstrip("#")
     except Exception:
         return None
 
