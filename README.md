@@ -24,7 +24,7 @@ It is safe to run again, and any file in the way is saved as `.bak.<date>`.
 ## Notes
 
 - Needs Arch Linux: the installer uses `pacman` and `yay` to install the packages.
-- The desktop shell (bar, launcher) is [Caelestia](https://github.com/caelestia-dots/shell), on Hyprland. Its config is not in this repo. The `dms` and `waybar` folders are older alternatives.
+- The desktop shell (bar, launcher) is [Caelestia](https://github.com/caelestia-dots/shell), on Hyprland. Its config is not in this repo.
 - Each folder in `home/` is a [GNU Stow](https://www.gnu.org/software/stow/) package.
 
 ## License
