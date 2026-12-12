@@ -10,7 +10,7 @@ cd "$REPO"
 
 # ---------------------------- Configuración ----------------------------
 # Un paquete de stow por herramienta (home/<paquete>)
-STOW_PKGS=(bash git vim nvim tmux eza fish ssh cava fastfetch yazi hypr kitty fuzzel btop starship)
+STOW_PKGS=(bash git vim nvim tmux eza fish ssh cava fastfetch yazi hypr kitty btop starship)
 DEFAULT_STEPS=(pacman aur stow tpm fisher vimplug)
 
 # ------------------------------ Utilidades -----------------------------
