@@ -1,6 +1,6 @@
 add_newline = false
 
-format = "[ ](bold blue)$username$hostname$directory$git_branch$git_state$git_status$c$python$rust$jobs$character"
+format = "[ ](bold fg:201)$username$hostname$directory$git_branch$git_state$git_status$c$python$rust$jobs$character"
 
 right_format = "$cmd_duration$status$time"
 
@@ -20,11 +20,11 @@ truncation_length = 3
 truncation_symbol = "…/"
 truncate_to_repo = true
 read_only = " \U000f033e"
-format = "[\uf07b $path]($style)[$read_only]($read_only_style) "
+format = "[\uf07b ](fg:201)[$path]($style)[$read_only]($read_only_style) "
 style = "bold cyan"
 
 [git_branch]
-format = "[$symbol$branch]($style) "
+format = "[$symbol](fg:201)[$branch]($style) "
 symbol = "\ue0a0 "
 style = "bold purple"
 
@@ -44,18 +44,18 @@ deleted = "✘${count}"
 format = '[\($state( $progress_current/$progress_total)\)]($style) '
 
 [c]
-format = "[$symbol($version )]($style)"
+format = "[$symbol](fg:201)[($version )]($style)"
 symbol = "\ue61e "
 style = "bold blue"
 detect_extensions = ["c", "cc", "cpp", "h", "hpp"]
 detect_files = ["Makefile", "CMakeLists.txt"]
 
 [python]
-format = '[${symbol}${version}( \($virtualenv\))]($style) '
+format = '[${symbol}](fg:201)[${version}( \($virtualenv\))]($style) '
 symbol = "\ue73c "
 
 [rust]
-format = "[$symbol($version )]($style)"
+format = "[$symbol](fg:201)[($version )]($style)"
 symbol = "\ue7a8 "
 
 [jobs]
@@ -78,7 +78,7 @@ style = "bold red"
 disabled = false
 format = "[$time]($style)"
 time_format = "%H:%M"
-style = "fg:#4a4a4a"
+style = "bright-black"
 
 [character]
 success_symbol = "[❯](bold green)"
