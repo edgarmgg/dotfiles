@@ -52,7 +52,6 @@ hl.bind(mainMod .. " + SHIFT + V",  hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + S",          hl.dsp.window.fullscreen({ mode = "maximized" }))
 hl.bind(mainMod .. " + SHIFT + F",  hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 hl.bind(mainMod .. " + W",          hl.dsp.layout("togglesplit"))   -- dwindle: cambia split vertical/horizontal
-hl.bind(mainMod .. " + P",          hl.dsp.window.pseudo())
 
 -- "Minimizar": especial "oculto" (N lo guarda, Shift+N lo muestra/oculta)
 hl.bind(mainMod .. " + N",          hl.dsp.window.move({ workspace = "special:oculto" }))
