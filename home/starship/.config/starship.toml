@@ -1,6 +1,6 @@
 add_newline = false
 
-format = "$username$hostname$directory$git_branch$git_state$git_status$c$python$rust$jobs$character"
+format = "[ ](bold blue)$username$hostname$directory$git_branch$git_state$git_status$c$python$rust$jobs$character"
 
 right_format = "$cmd_duration$status$time"
 
@@ -78,7 +78,7 @@ style = "bold red"
 disabled = false
 format = "[$time]($style)"
 time_format = "%H:%M"
-style = "dimmed white"
+style = "fg:#4a4a4a"
 
 [character]
 success_symbol = "[❯](bold green)"
