@@ -55,7 +55,7 @@ if ! shopt -oq posix; then
 fi
 
 # ---------- Funciones ----------
-# Exporta paquetes y ajustes de DMS, enseña los cambios y los sube (pide confirmación)
+# Exporta las listas de paquetes, enseña los cambios y los sube (pide confirmación)
 dotsync() {
   local repo="${DOTFILES:-$HOME/work/repos/config/dotfiles}"
   ( cd "$repo" || { echo "No existe $repo" >&2; exit 1; }

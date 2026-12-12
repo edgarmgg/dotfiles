@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Deja Arch + Hyprland con mi configuración.
-#   ./install.sh                 paquetes, enlaces, plugins y DMS
-#   ./install.sh stow dms        solo esos pasos
-#   ./install.sh export          guarda en el repo las listas de paquetes y los ajustes de DMS
+#   ./install.sh                 paquetes, enlaces y plugins
+#   ./install.sh stow tpm        solo esos pasos
+#   ./install.sh export          guarda en el repo las listas de paquetes
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,13 +10,8 @@ cd "$REPO"
 
 # ---------------------------- Configuración ----------------------------
 # Un paquete de stow por herramienta (home/<paquete>)
-STOW_PKGS=(bash git vim nvim tmux eza fish ssh cava fastfetch yazi hypr kitty fuzzel btop starship
-           waybar rofi wlogout swayosd matugen-waybar)
-DEFAULT_STEPS=(pacman aur stow dms tpm fisher vimplug)
-
-# DMS reescribe sus ficheros y su carpeta tiene ACL para el greeter: se copia, no se enlaza
-DMS_SRC="home/dms/.config/dms"
-DMS_DST="$HOME/.config/dms"
+STOW_PKGS=(bash git vim nvim tmux eza fish ssh cava fastfetch yazi hypr kitty fuzzel btop starship)
+DEFAULT_STEPS=(pacman aur stow tpm fisher vimplug)
 
 # ------------------------------ Utilidades -----------------------------
 log()  { printf '\n\033[1;35m==> %s\033[0m\n' "$*"; }
@@ -68,17 +63,6 @@ step_stow() {
   if [[ -d $HOME/.ssh ]]; then chmod 700 "$HOME/.ssh"; fi
 }
 
-step_dms() {
-  [[ -d $DMS_SRC ]] || { warn "falta $DMS_SRC, me lo salto"; return; }
-  mkdir -p "$DMS_DST"
-  if [[ -f $DMS_DST/settings.json ]] && ! cmp -s "$DMS_SRC/settings.json" "$DMS_DST/settings.json"; then
-    cp "$DMS_DST/settings.json" "$DMS_DST/settings.json.bak.$(date +%Y%m%d-%H%M%S)"
-    info "copia de seguridad de settings.json"
-  fi
-  cp -r "$DMS_SRC"/. "$DMS_DST"/
-  info "DMS copiado a $DMS_DST"
-}
-
 step_tpm() {
   local tpm="$HOME/.tmux/plugins/tpm"
   if [[ -d $tpm ]]; then info "tpm ya instalado"; return; fi
@@ -109,16 +93,6 @@ step_export() {
   pacman -Qqen > packages/pacman.txt
   pacman -Qqem > packages/aur.txt
   info "exportadas las listas de paquetes"
-  if [[ -d $DMS_DST ]]; then
-    mkdir -p "$DMS_SRC/plugins"
-    cp "$DMS_DST/settings.json" "$DMS_DST/plugin_settings.json" "$DMS_SRC"/
-    local p
-    for p in "$DMS_SRC"/plugins/*/; do   # solo los plugins que ya están en el repo
-      p=$(basename "$p")
-      [[ -d $DMS_DST/plugins/$p ]] && cp -rL "$DMS_DST/plugins/$p/." "$DMS_SRC/plugins/$p"/
-    done
-    info "exportado DMS"
-  fi
 }
 
 # ------------------------------ Ejecución ------------------------------

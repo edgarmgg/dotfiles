@@ -1,8 +1,8 @@
-# Exporta paquetes y ajustes de DMS, enseña los cambios de los dos repos y los sube (pide confirmación en cada uno)
+# Exporta las listas de paquetes, enseña los cambios de los dos repos y los sube (pide confirmación en cada uno)
 function dotsync --description 'Exporta y sube los dotfiles (público y privado)'
     if contains -- "$argv[1]" -h --help
         echo 'uso: dotsync [mensaje de commit]'
-        echo '  Exporta las listas de paquetes y los ajustes de DMS al repo público.'
+        echo '  Exporta las listas de paquetes al repo público.'
         echo '  Después, para cada repo (público y privado) enseña los cambios y, si confirmas, hace commit y push.'
         echo '  Variables DOTFILES y DOTFILES_PRIVATE: rutas alternativas de los repos.'
         return 0
