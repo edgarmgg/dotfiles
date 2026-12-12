@@ -1,6 +1,6 @@
 add_newline = false
 
-format = "[ ](bold blue)$username$hostname$directory$git_branch$git_state$git_status$c$python$rust$jobs$character"
+format = "[ ](bold blue)$username$hostname$directory$git_branch$git_state$git_status$c$python$rust$jobs$character"
 
 right_format = "$cmd_duration$status$time"
 
@@ -19,13 +19,13 @@ style = "bold green"
 truncation_length = 3
 truncation_symbol = "…/"
 truncate_to_repo = true
-read_only = " 󰌾"
-format = "[ $path]($style)[$read_only]($read_only_style) "
+read_only = " \U000f033e"
+format = "[\uf07b $path]($style)[$read_only]($read_only_style) "
 style = "bold cyan"
 
 [git_branch]
 format = "[$symbol$branch]($style) "
-symbol = " "
+symbol = "\ue0a0 "
 style = "bold purple"
 
 [git_status]
@@ -45,18 +45,18 @@ format = '[\($state( $progress_current/$progress_total)\)]($style) '
 
 [c]
 format = "[$symbol($version )]($style)"
-symbol = " "
+symbol = "\ue61e "
 style = "bold blue"
 detect_extensions = ["c", "cc", "cpp", "h", "hpp"]
 detect_files = ["Makefile", "CMakeLists.txt"]
 
 [python]
 format = '[${symbol}${version}( \($virtualenv\))]($style) '
-symbol = " "
+symbol = "\ue73c "
 
 [rust]
 format = "[$symbol($version )]($style)"
-symbol = " "
+symbol = "\ue7a8 "
 
 [jobs]
 format = "[$symbol$number]($style) "
