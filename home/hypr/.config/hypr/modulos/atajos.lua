@@ -15,14 +15,14 @@ local vim  = { H = "left", L = "right", K = "up", J = "down" }
 
 hl.bind(mainMod .. " + T",          hl.dsp.exec_cmd(terminal))
 hl.bind("CTRL + ALT + T",           hl.dsp.exec_cmd(terminal))
-hl.bind(mainMod .. " + SHIFT + code:201", hl.dsp.exec_cmd(terminal))   -- tecla Copilot (envía Super+Shift+F23, keycode 201)
-hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd(terminal .. " yazi"))   -- explorador de ficheros
+hl.bind(mainMod .. " + SHIFT + code:201", hl.dsp.exec_cmd(terminal .. " " .. bin .. "claude"))   -- tecla Copilot (envía Super+Shift+F23, keycode 201): Claude Code
+hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd("thunar"))   -- explorador de ficheros
 hl.bind(mainMod .. " + SPACE",      hl.dsp.exec_cmd(cmd.launcher))
 hl.bind(mainMod .. " + V",          hl.dsp.exec_cmd(cmd.portapapeles))
 hl.bind(mainMod .. " + ALT + L",    hl.dsp.exec_cmd(cmd.bloqueo))
-if cmd.ventanas then hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd(cmd.ventanas)) end
-if cmd.ajustes  then hl.bind(mainMod .. " + I",   hl.dsp.exec_cmd(cmd.ajustes)) end
-if cmd.apagado  then hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(cmd.apagado)) end   -- menú de apagado (wlogout)
+hl.bind(mainMod .. " + TAB",         hl.dsp.exec_cmd(cmd.ventanas))
+hl.bind(mainMod .. " + SHIFT + TAB", hl.dsp.exec_cmd(cmd.ventanas_atras))
+hl.bind(mainMod .. " + I",           hl.dsp.exec_cmd(cmd.ajustes))
 
 -- Super solo (al soltarla, sin otra tecla en medio) abre el launcher. Detector propio: el bind con release
 -- sobre Super_L dejaba de dispararse a veces aunque Hyprland seguía recibiendo la tecla (keycode 133).
@@ -37,12 +37,10 @@ hl.on("input.keyboard.key", function(code, _, state)
     elseif state == 1 then super_limpio = false end
 end)
 
--- Fondos estáticos (DMS y Waybar; edgarshell usa un fondo fijo)
-if cmd.fondos then
-    hl.bind(mainMod .. " + B",        hl.dsp.exec_cmd(bin .. "fondos"))              -- selector de fondos (~/Imágenes/wallpapers); otra vez lo cierra
-    hl.bind(mainMod .. " + code:35",  hl.dsp.exec_cmd(bin .. "fondos --siguiente"))
-    hl.bind(mainMod .. " + code:34",  hl.dsp.exec_cmd(bin .. "fondos --anterior"))
-end
+-- Fondos estáticos
+hl.bind(mainMod .. " + B",        hl.dsp.exec_cmd(bin .. "fondos"))              -- selector de fondos (~/Imágenes/wallpapers); otra vez lo cierra
+hl.bind(mainMod .. " + code:35",  hl.dsp.exec_cmd(bin .. "fondos --siguiente"))
+hl.bind(mainMod .. " + code:34",  hl.dsp.exec_cmd(bin .. "fondos --anterior"))
 
 ---- Ventanas ----
 
@@ -86,7 +84,7 @@ end
 
 ---- Escritorios ----
 
--- 1-9 se crean al usarlos y desaparecen al vaciarse (modulos/escritorios.lua renumera sin huecos)
+-- Los 10 escritorios existen siempre; al salir de uno vacío, los siguientes ocupan su hueco (modulos/escritorios.lua)
 for i = 1, 9 do
     hl.bind(mainMod .. " + " .. i,            hl.dsp.focus({ workspace = i }))
     hl.bind(mainMod .. " + CTRL + " .. i,     hl.dsp.window.move({ workspace = i }))
@@ -104,9 +102,16 @@ hl.bind("ALT + SHIFT + Tab", function() escritorios.mover(-1) end, { repeating =
 
 ---- Capturas ----
 
-hl.bind("Print",                   hl.dsp.exec_cmd(bin .. "recortar-pantalla --todo"))     -- Fn+F9 del ThinkPad parece mandar Print
-hl.bind("XF86SelectiveScreenshot", hl.dsp.exec_cmd(bin .. "recortar-pantalla --editar"))   -- Fn+F10 del ThinkPad
-hl.bind(mainMod .. " + F9",        hl.dsp.exec_cmd(bin .. "recortar-pantalla --todo"))
+-- F9/F10 solas: captura directa (se copia y avisa). Con Super: se abre en swappy para verla y anotarla.
+hl.bind("F9",                      hl.dsp.exec_cmd(bin .. "recortar-pantalla --todo"))
+hl.bind("F10",                     hl.dsp.exec_cmd(bin .. "recortar-pantalla"))
+hl.bind(mainMod .. " + F9",        hl.dsp.exec_cmd(bin .. "recortar-pantalla --todo --editar"))
+hl.bind(mainMod .. " + F10",       hl.dsp.exec_cmd(bin .. "recortar-pantalla --editar"))
+-- Teclas dedicadas del ThinkPad (Fn+F9 manda Print, Fn+F10 manda XF86SelectiveScreenshot): lo mismo
+hl.bind("Print",                   hl.dsp.exec_cmd(bin .. "recortar-pantalla --todo"))
+hl.bind("XF86SelectiveScreenshot", hl.dsp.exec_cmd(bin .. "recortar-pantalla"))
+hl.bind(mainMod .. " + Print",                   hl.dsp.exec_cmd(bin .. "recortar-pantalla --todo --editar"))
+hl.bind(mainMod .. " + XF86SelectiveScreenshot", hl.dsp.exec_cmd(bin .. "recortar-pantalla --editar"))
 hl.bind("XF86Calculator",          hl.dsp.exec_cmd("gnome-calculator"))  -- tecla de calculadora del ThinkPad (manda también XF86WakeUp)
 
 ---- Ayuda y salir ----
@@ -118,22 +123,12 @@ hl.bind("CTRL + ALT + Delete",     hl.dsp.exec_cmd("uwsm stop"))
 
 ---- Teclas multimedia ----
 
-if cmd.osd then
-    -- Modo Waybar: mismas acciones, pero con la ventanita de swayosd (máximo 100 %, como -l 1.0).
-    hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("swayosd-client --output-volume +10 --max-volume 100"), { locked = true, repeating = true })
-    hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume -10"),         { locked = true, repeating = true })
-    hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"), { locked = true })
-    hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"),  { locked = true })
-    hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("swayosd-client --brightness +10"),            { locked = true, repeating = true })
-    hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("swayosd-client --brightness -10"),            { locked = true, repeating = true })
-else
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"),        { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),       { locked = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),     { locked = true })
 hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl --class=backlight set +10%"),         { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl --class=backlight set 10%-"),         { locked = true, repeating = true })
-end
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioStop",  hl.dsp.exec_cmd("playerctl stop"),       { locked = true })

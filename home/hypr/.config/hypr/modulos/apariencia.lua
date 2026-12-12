@@ -1,6 +1,4 @@
 -- Aspecto: huecos, esquinas, desenfoque, animaciones, gestos, teclado y colores.
-local shell = require("modulos.shell")
-
 hl.config({
     general = {
         gaps_in     = 8,
@@ -61,24 +59,11 @@ hl.config({
     dwindle = { preserve_split = true },
 })
 
--- Colores del tema de DMS (los reescribe matugen). Con edgarshell los colores salen de ~/.config/tema/paleta.json.
-if shell.nombre == "dms" then
-    require("dms.colors")
-    -- Blur también en las capas de DMS (barra, isla, paneles).
-    hl.layer_rule({ match = { namespace = "^dms:.*" }, blur = true, ignore_alpha = 0.02 })
-end
-
--- Borde sutil: gris semitransparente (va después de los colores del tema para pisarlos).
+-- Borde sutil: gris semitransparente.
 hl.config({ general = { col = {
     active_border   = "rgba(9a9a9a66)",
     inactive_border = "rgba(66666600)",
 } } })
-
--- Modo Waybar: bordes con el color de matugen (fichero que escribe `shell colores`) y blur en sus capas.
-if shell.nombre == "waybar" then
-    pcall(require, "waybar.colores")
-    hl.layer_rule({ match = { namespace = "^(waybar|rofi|logout_dialog|notifications)$" }, blur = true, ignore_alpha = 0.2 })
-end
 
 -- Gesto de 3 dedos horizontal: sigue los dedos (escritorio anterior/siguiente).
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
