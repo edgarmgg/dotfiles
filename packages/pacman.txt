@@ -19,7 +19,6 @@ cliphist
 cups
 cups-pk-helper
 dunst
-dux-shell
 dysk
 efibootmgr
 ex-vi-compat
