@@ -24,7 +24,7 @@ if status is-interactive
     abbr -a ll 'ls -alF'
     abbr -a la 'ls -A'
     abbr -a l 'ls -F'
-    abbr -a update 'sudo pacman -Syu'
+    abbr -a update 'sudo pacman -Syu && yay -Syu'
     abbr -a autoremove 'sudo pacman -Rns (pacman -Qdtq)'
     abbr -a g++ 'g++ -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Wconversion'
     abbr -a .. 'cd ..'
