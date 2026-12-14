@@ -39,15 +39,22 @@ if status is-interactive
     # Prompt: lee ~/.config/starship.toml, el mismo que usa bash
     if command -q starship
         starship init fish | source
-        # Prompt transitorio: la línea vieja lleva la hora a la izquierda. A la
-        # derecha se descoloca al redimensionar, porque fish no repinta esas líneas
         function starship_transient_prompt_func
-            set_color brblack
-            printf '%s ' (date +%H:%M)
-            set_color normal
             starship prompt $argv
         end
         enable_transience
+
+        # Hora pegada al final del comando. Se escribe con la línea ya fija
+        # (fish no la repinta), así que no se descoloca al redimensionar.
+        # Solo comandos de una línea que quepan en pantalla.
+        function __hora_tras_comando --on-event fish_preexec
+            set -l cmd (string replace -ra '\s+$' '' -- $argv[1])
+            string match -q '*\n*' -- $cmd; and return
+            set -l ancho (starship prompt --terminal-width $COLUMNS | string replace -ra '\e\[[0-9;]*m|\x01|\x02' '' | string collect | string length --visible)
+            set -l col (math $ancho + (string length --visible -- $cmd) + 3)
+            test $col -gt (math $COLUMNS - 6); and return
+            printf '\e[1A\e[%dG\e[90m%s\e[0m\e[1B\e[1G' $col (date +%H:%M)
+        end
     end
 
     # zoxide: `cd dir` salta al directorio más usado que coincida (aprende con cada cd); `cdi` es la versión interactiva (fzf)
