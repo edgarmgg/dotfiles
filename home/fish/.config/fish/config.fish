@@ -39,11 +39,13 @@ if status is-interactive
     # Prompt: lee ~/.config/starship.toml, el mismo que usa bash
     if command -q starship
         starship init fish | source
-        # Prompt transitorio: al ejecutar un comando, la línea vieja conserva
-        # el prompt izquierdo pero pierde el derecho (la hora), para que no
-        # queden horas sueltas descolocadas al redimensionar la ventana
+        # Prompt transitorio: la línea vieja conserva el prompt izquierdo y la
+        # hora a la derecha (se descoloca si redimensionas la ventana)
         function starship_transient_prompt_func
             starship prompt $argv
+        end
+        function starship_transient_rprompt_func
+            starship prompt --right
         end
         enable_transience
     end
