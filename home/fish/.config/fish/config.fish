@@ -39,13 +39,13 @@ if status is-interactive
     # Prompt: lee ~/.config/starship.toml, el mismo que usa bash
     if command -q starship
         starship init fish | source
-        # Prompt transitorio: la línea vieja conserva el prompt izquierdo y la
-        # hora a la derecha (se descoloca si redimensionas la ventana)
+        # Prompt transitorio: la línea vieja lleva la hora a la izquierda. A la
+        # derecha se descoloca al redimensionar, porque fish no repinta esas líneas
         function starship_transient_prompt_func
+            set_color brblack
+            printf '%s ' (date +%H:%M)
+            set_color normal
             starship prompt $argv
-        end
-        function starship_transient_rprompt_func
-            starship prompt --right
         end
         enable_transience
     end
