@@ -1,4 +1,6 @@
 -- Aspecto: huecos, esquinas, desenfoque, animaciones, gestos, teclado y colores.
+local shell = require("modulos.shell")
+
 hl.config({
     general = {
         gaps_in     = 8,
@@ -41,7 +43,7 @@ hl.config({
     },
 
     input = {
-        kb_layout    = "es",
+        kb_layout    = "escirc",
         numlock_by_default = true,
         follow_mouse = 1,
         sensitivity  = 0,
@@ -54,16 +56,27 @@ hl.config({
     misc = {
         force_default_wallpaper = 0,
         disable_hyprland_logo   = true,
+        disable_autoreload      = true,
     },
 
     dwindle = { preserve_split = true },
 })
 
--- Borde sutil: gris semitransparente.
+-- Borde sutil: gris semitransparente (va después de los colores del tema para pisarlos).
 hl.config({ general = { col = {
     active_border   = "rgba(9a9a9a66)",
     inactive_border = "rgba(66666600)",
 } } })
+
+-- Modo Waybar: bordes con el color de matugen (fichero que escribe `shell colores`) y blur en sus capas.
+if shell.nombre == "waybar" then
+    pcall(require, "waybar.colores")
+    hl.layer_rule({ match = { namespace = "^(waybar|rofi|logout_dialog|notifications)$" }, blur = true, ignore_alpha = 0.2 })
+end
+
+-- Razer Naga sin aceleración; touchpad y trackpoint conservan la adaptativa.
+hl.device({ name = "razer-razer-naga-v2-hyperspeed-mouse", accel_profile = "flat" })
+hl.device({ name = "razer-razer-naga-v2-hyperspeed-1", accel_profile = "flat" })
 
 -- Gesto de 3 dedos horizontal: sigue los dedos (escritorio anterior/siguiente).
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })

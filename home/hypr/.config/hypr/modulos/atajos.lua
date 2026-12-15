@@ -20,13 +20,16 @@ hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd("thunar"))   -- explorador d
 hl.bind(mainMod .. " + SPACE",      hl.dsp.exec_cmd(cmd.launcher))
 hl.bind(mainMod .. " + V",          hl.dsp.exec_cmd(cmd.portapapeles))
 hl.bind(mainMod .. " + ALT + L",    hl.dsp.exec_cmd(cmd.bloqueo))
-hl.bind(mainMod .. " + TAB",         hl.dsp.exec_cmd(cmd.ventanas))
-hl.bind(mainMod .. " + SHIFT + TAB", hl.dsp.exec_cmd(cmd.ventanas_atras))
-hl.bind(mainMod .. " + I",           hl.dsp.exec_cmd(cmd.ajustes))
+if cmd.ventanas then hl.bind("ALT + TAB", hl.dsp.exec_cmd(cmd.ventanas)) end
+if cmd.ventanas_atras then hl.bind("ALT + SHIFT + TAB", hl.dsp.exec_cmd(cmd.ventanas_atras)) end
+if cmd.ajustes  then hl.bind(mainMod .. " + I",   hl.dsp.exec_cmd(cmd.ajustes)) end
+if cmd.apagado  then hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(cmd.apagado)) end   -- menú de apagado (wlogout)
 
 -- Super solo (al soltarla, sin otra tecla en medio) abre el launcher. Detector propio: el bind con release
 -- sobre Super_L dejaba de dispararse a veces aunque Hyprland seguía recibiendo la tecla (keycode 133).
 local super_limpio = false
+local alt_pulsada = false
+local tab_con_alt = false
 hl.on("input.keyboard.key", function(code, _, state)
     if code == 133 then
         if state == 1 then super_limpio = true
@@ -34,13 +37,28 @@ hl.on("input.keyboard.key", function(code, _, state)
             super_limpio = false
             hl.exec_cmd(cmd.launcher)
         end
-    elseif state == 1 then super_limpio = false end
+    elseif code == 64 or code == 108 then   -- Alt izquierdo / derecho (códigos xkb = evdev + 8)
+        if state == 1 then
+            alt_pulsada = true
+            super_limpio = false
+        elseif state == 0 then
+            -- Un toque rápido suelta Alt antes de que la vista tenga foco: se confirma desde aquí.
+            if tab_con_alt and cmd.ventanas then hl.exec_cmd(bin .. "ventanas ir") end
+            alt_pulsada = false
+            tab_con_alt = false
+        end
+    elseif state == 1 then
+        if code == 23 and alt_pulsada then tab_con_alt = true end
+        super_limpio = false
+    end
 end)
 
--- Fondos estáticos
-hl.bind(mainMod .. " + B",        hl.dsp.exec_cmd(bin .. "fondos"))              -- selector de fondos (~/Imágenes/wallpapers); otra vez lo cierra
-hl.bind(mainMod .. " + code:35",  hl.dsp.exec_cmd(bin .. "fondos --siguiente"))
-hl.bind(mainMod .. " + code:34",  hl.dsp.exec_cmd(bin .. "fondos --anterior"))
+-- Fondos estáticos (DMS y Waybar)
+if cmd.fondos then
+    hl.bind(mainMod .. " + B",        hl.dsp.exec_cmd(bin .. "fondos"))              -- selector de fondos (~/Imágenes/wallpapers); otra vez lo cierra
+    hl.bind(mainMod .. " + code:35",  hl.dsp.exec_cmd(bin .. "fondos --siguiente"))
+    hl.bind(mainMod .. " + code:34",  hl.dsp.exec_cmd(bin .. "fondos --anterior"))
+end
 
 ---- Ventanas ----
 
@@ -96,9 +114,6 @@ hl.bind(mainMod .. " + CTRL + U",  hl.dsp.window.move({ workspace = "e+1" }))
 hl.bind(mainMod .. " + CTRL + I",  hl.dsp.window.move({ workspace = "e-1" }))
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
--- Alt+Tab / Alt+Shift+Tab: siguiente/anterior escritorio con ventanas (dando la vuelta), sin overview
-hl.bind("ALT + Tab",         function() escritorios.mover(1) end,  { repeating = true })
-hl.bind("ALT + SHIFT + Tab", function() escritorios.mover(-1) end, { repeating = true })
 
 ---- Capturas ----
 
@@ -123,12 +138,22 @@ hl.bind("CTRL + ALT + Delete",     hl.dsp.exec_cmd("uwsm stop"))
 
 ---- Teclas multimedia ----
 
+if cmd.osd then
+    -- Modo Waybar: mismas acciones, pero con la ventanita de swayosd (máximo 100 %, como -l 1.0).
+    hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("swayosd-client --output-volume +10 --max-volume 100"), { locked = true, repeating = true })
+    hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume -10"),         { locked = true, repeating = true })
+    hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"), { locked = true })
+    hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"),  { locked = true })
+    hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("swayosd-client --brightness +10"),            { locked = true, repeating = true })
+    hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("swayosd-client --brightness -10"),            { locked = true, repeating = true })
+else
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"),        { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),       { locked = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),     { locked = true })
 hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl --class=backlight set +10%"),         { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl --class=backlight set 10%-"),         { locked = true, repeating = true })
+end
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioStop",  hl.dsp.exec_cmd("playerctl stop"),       { locked = true })

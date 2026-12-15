@@ -1,6 +1,6 @@
 -- Hyprland (Lua). Configuración modular: cada fichero de modulos/ se ocupa de una cosa.
 -- Wiki: https://wiki.hypr.land/configuring/
---   shell.lua       comandos del shell de escritorio (Caelestia)
+--   shell.lua       qué shell se usa y sus comandos
 --   entorno.lua     monitores, variables de entorno y programas de arranque
 --   apariencia.lua  huecos, esquinas, blur, animaciones, gestos, teclado y colores
 --   escritorios.lua 10 escritorios fijos, pasar de escritorio y rellenar huecos al moverte

@@ -1,4 +1,6 @@
 -- Reglas de ventana y comportamientos al abrir ventanas.
+local shell = require("modulos.shell")
+
 -- Picture-in-Picture de Firefox flotante
 hl.window_rule({
     name  = "firefox-pip",
