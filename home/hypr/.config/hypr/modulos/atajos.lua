@@ -16,14 +16,13 @@ local vim  = { H = "left", L = "right", K = "up", J = "down" }
 hl.bind(mainMod .. " + T",          hl.dsp.exec_cmd(terminal))
 hl.bind("CTRL + ALT + T",           hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + SHIFT + code:201", hl.dsp.exec_cmd(terminal .. " " .. bin .. "claude"))   -- tecla Copilot (envía Super+Shift+F23, keycode 201): Claude Code
-hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd("thunar"))   -- explorador de ficheros
+hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd("thunar"))
 hl.bind(mainMod .. " + SPACE",      hl.dsp.exec_cmd(cmd.launcher))
 hl.bind(mainMod .. " + V",          hl.dsp.exec_cmd(cmd.portapapeles))
 hl.bind(mainMod .. " + ALT + L",    hl.dsp.exec_cmd(cmd.bloqueo))
-if cmd.ventanas then hl.bind("ALT + TAB", hl.dsp.exec_cmd(cmd.ventanas)) end
-if cmd.ventanas_atras then hl.bind("ALT + SHIFT + TAB", hl.dsp.exec_cmd(cmd.ventanas_atras)) end
-if cmd.ajustes  then hl.bind(mainMod .. " + I",   hl.dsp.exec_cmd(cmd.ajustes)) end
-if cmd.apagado  then hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(cmd.apagado)) end   -- menú de apagado (wlogout)
+hl.bind("ALT + TAB",                hl.dsp.exec_cmd(cmd.ventanas))
+hl.bind("ALT + SHIFT + TAB",        hl.dsp.exec_cmd(cmd.ventanas_atras))
+hl.bind(mainMod .. " + I",          hl.dsp.exec_cmd(cmd.ajustes))
 
 -- Super solo (al soltarla, sin otra tecla en medio) abre el launcher. Detector propio: el bind con release
 -- sobre Super_L dejaba de dispararse a veces aunque Hyprland seguía recibiendo la tecla (keycode 133).
@@ -43,7 +42,7 @@ hl.on("input.keyboard.key", function(code, _, state)
             super_limpio = false
         elseif state == 0 then
             -- Un toque rápido suelta Alt antes de que la vista tenga foco: se confirma desde aquí.
-            if tab_con_alt and cmd.ventanas then hl.exec_cmd(bin .. "ventanas ir") end
+            if tab_con_alt then hl.exec_cmd(bin .. "ventanas ir") end
             alt_pulsada = false
             tab_con_alt = false
         end
@@ -53,12 +52,10 @@ hl.on("input.keyboard.key", function(code, _, state)
     end
 end)
 
--- Fondos estáticos (DMS y Waybar)
-if cmd.fondos then
-    hl.bind(mainMod .. " + B",        hl.dsp.exec_cmd(bin .. "fondos"))              -- selector de fondos (~/Imágenes/wallpapers); otra vez lo cierra
-    hl.bind(mainMod .. " + code:35",  hl.dsp.exec_cmd(bin .. "fondos --siguiente"))
-    hl.bind(mainMod .. " + code:34",  hl.dsp.exec_cmd(bin .. "fondos --anterior"))
-end
+-- Fondos estáticos. Super+B es toggle: otra vez cierra el selector.
+hl.bind(mainMod .. " + B",        hl.dsp.exec_cmd(bin .. "fondos"))
+hl.bind(mainMod .. " + code:35",  hl.dsp.exec_cmd(bin .. "fondos --siguiente"))
+hl.bind(mainMod .. " + code:34",  hl.dsp.exec_cmd(bin .. "fondos --anterior"))
 
 ---- Ventanas ----
 
@@ -131,29 +128,19 @@ hl.bind("XF86Calculator",          hl.dsp.exec_cmd("gnome-calculator"))  -- tecl
 
 ---- Ayuda y salir ----
 
-hl.bind(mainMod .. " + F1",        hl.dsp.exec_cmd(bin .. "atajos"))   -- cheatsheet de atajos
+hl.bind(mainMod .. " + F1",        hl.dsp.exec_cmd(bin .. "atajos"))
 hl.bind(mainMod .. " + A",         hl.dsp.exec_cmd(bin .. "atajos"))
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("uwsm stop"))
 hl.bind("CTRL + ALT + Delete",     hl.dsp.exec_cmd("uwsm stop"))
 
 ---- Teclas multimedia ----
 
-if cmd.osd then
-    -- Modo Waybar: mismas acciones, pero con la ventanita de swayosd (máximo 100 %, como -l 1.0).
-    hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("swayosd-client --output-volume +10 --max-volume 100"), { locked = true, repeating = true })
-    hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("swayosd-client --output-volume -10"),         { locked = true, repeating = true })
-    hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"), { locked = true })
-    hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"),  { locked = true })
-    hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("swayosd-client --brightness +10"),            { locked = true, repeating = true })
-    hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("swayosd-client --brightness -10"),            { locked = true, repeating = true })
-else
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"),        { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),       { locked = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),     { locked = true })
 hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl --class=backlight set +10%"),         { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl --class=backlight set 10%-"),         { locked = true, repeating = true })
-end
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioStop",  hl.dsp.exec_cmd("playerctl stop"),       { locked = true })

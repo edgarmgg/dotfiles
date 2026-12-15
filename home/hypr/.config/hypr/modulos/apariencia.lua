@@ -1,5 +1,4 @@
 -- Aspecto: huecos, esquinas, desenfoque, animaciones, gestos, teclado y colores.
-local shell = require("modulos.shell")
 
 hl.config({
     general = {
@@ -67,12 +66,6 @@ hl.config({ general = { col = {
     active_border   = "rgba(9a9a9a66)",
     inactive_border = "rgba(66666600)",
 } } })
-
--- Modo Waybar: bordes con el color de matugen (fichero que escribe `shell colores`) y blur en sus capas.
-if shell.nombre == "waybar" then
-    pcall(require, "waybar.colores")
-    hl.layer_rule({ match = { namespace = "^(waybar|rofi|logout_dialog|notifications)$" }, blur = true, ignore_alpha = 0.2 })
-end
 
 -- Razer Naga sin aceleración; touchpad y trackpoint conservan la adaptativa.
 hl.device({ name = "razer-razer-naga-v2-hyperspeed-mouse", accel_profile = "flat" })

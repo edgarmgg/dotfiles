@@ -3,7 +3,7 @@
 --   shell.lua       qué shell se usa y sus comandos
 --   entorno.lua     monitores, variables de entorno y programas de arranque
 --   apariencia.lua  huecos, esquinas, blur, animaciones, gestos, teclado y colores
---   escritorios.lua 10 escritorios fijos, pasar de escritorio y rellenar huecos al moverte
+--   escritorios.lua 10 escritorios fijos y rellenar huecos al moverte (lo carga atajos.lua)
 --   atajos.lua      todos los atajos
 --   reglas.lua      reglas de ventana
 require("modulos.entorno")
