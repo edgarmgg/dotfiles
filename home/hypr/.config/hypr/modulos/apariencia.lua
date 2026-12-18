@@ -61,12 +61,6 @@ hl.config({
     dwindle = { preserve_split = true },
 })
 
--- Borde sutil: gris semitransparente (va después de los colores del tema para pisarlos).
-hl.config({ general = { col = {
-    active_border   = "rgba(9a9a9a66)",
-    inactive_border = "rgba(66666600)",
-} } })
-
 -- Razer Naga sin aceleración; touchpad y trackpoint conservan la adaptativa.
 hl.device({ name = "razer-razer-naga-v2-hyperspeed-mouse", accel_profile = "flat" })
 hl.device({ name = "razer-razer-naga-v2-hyperspeed-1", accel_profile = "flat" })
