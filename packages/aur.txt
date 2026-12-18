@@ -7,6 +7,5 @@ pipes.sh
 steamcmd
 tty-clock
 visual-studio-code-bin
-wlogout
 yay-bin
 yay-bin-debug

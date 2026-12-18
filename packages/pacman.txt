@@ -53,7 +53,6 @@ linux
 linux-firmware
 linux-firmware-liquidio
 lynis
-mako
 matugen
 mkinitcpio
 mpv
@@ -101,7 +100,6 @@ steam
 stow
 sudo
 swappy
-swayosd
 system-config-printer
 tailscale
 texlive-basic
@@ -139,7 +137,6 @@ vpl-gpu-rt
 vulkan-intel
 vulkan-nouveau
 vulkan-radeon
-waybar
 weston
 wev
 wget
