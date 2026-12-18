@@ -19,8 +19,7 @@ if status is-interactive
     alias extract 'ouch decompress'
     alias list 'ouch list'
 
-    # Abreviaturas: se expanden a la vista al pulsar espacio o Enter,
-    # así ves y puedes editar el comando real (equivalen a ~/.bashrc y ~/.bash_aliases)
+    # Abreviaturas: se expanden a la vista al pulsar espacio o Enter, así puedes editar el comando real
     abbr -a ll 'ls -alF'
     abbr -a la 'ls -A'
     abbr -a l 'ls -F'
@@ -53,17 +52,13 @@ if status is-interactive
     end
 end
 
-# ~/.local/bin (markitdown, etc.) en el PATH; fish_add_path no duplica entradas
 fish_add_path $HOME/.local/bin
-fish_add_path $HOME/bin
-# bun (el instalador solo lo añade a .bashrc)
-fish_add_path $HOME/.bun/bin
 
 # done.fish: un comando terminado con SIGTERM (143), p. ej. `claude` cerrado desde cs, no es un fallo:
 # se avisa como "Cerrado" y con urgencia normal. El resto se avisa como siempre.
 set -g __done_notification_command 'set -l urgency normal; if test $exit_status -eq 143; set title "Cerrado después de $humanized_duration"; else if test $exit_status -ne 0; set urgency critical; end; notify-send --hint=int:transient:1 --urgency=$urgency --icon=utilities-terminal --app-name=fish --expire-time=$__done_notification_duration "$title" "$message"'
 
-# Editor por defecto (Yazi, git, etc. lo leen de aquí; sin esto caen a vim).
+# Editor por defecto (sin esto las herramientas caen a vim).
 set -gx EDITOR nvim
 set -gx VISUAL nvim
 set -gx MANPAGER 'nvim +Man!'
