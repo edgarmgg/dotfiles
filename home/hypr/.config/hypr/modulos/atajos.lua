@@ -16,7 +16,7 @@ local vim  = { H = "left", L = "right", K = "up", J = "down" }
 hl.bind(mainMod .. " + T",          hl.dsp.exec_cmd(terminal))
 hl.bind("CTRL + ALT + T",           hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + SHIFT + code:201", hl.dsp.exec_cmd(terminal .. " " .. bin .. "claude"))   -- tecla Copilot (envía Super+Shift+F23, keycode 201): Claude Code
-hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd("thunar"))
+hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd("nautilus"))
 hl.bind(mainMod .. " + SPACE",      hl.dsp.exec_cmd(cmd.launcher))
 hl.bind(mainMod .. " + V",          hl.dsp.exec_cmd(cmd.portapapeles))
 hl.bind(mainMod .. " + ALT + L",    hl.dsp.exec_cmd(cmd.bloqueo))
