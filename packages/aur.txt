@@ -5,6 +5,7 @@ neo-matrix
 networkmanager-fortisslvpn
 pipes.sh
 steamcmd
+timeshift-autosnap
 tty-clock
 visual-studio-code-bin
 yay-bin
