@@ -3,10 +3,9 @@ linux-wallpaperengine-v3-bin
 mcomix
 neo-matrix
 networkmanager-fortisslvpn
+paru-bin
 pipes.sh
 steamcmd
 timeshift-autosnap
 tty-clock
 visual-studio-code-bin
-yay-bin
-yay-bin-debug
