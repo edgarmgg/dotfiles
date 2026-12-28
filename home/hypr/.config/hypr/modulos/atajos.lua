@@ -114,7 +114,7 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 
 ---- Capturas ----
 
--- F9/F10 solas: captura directa (se copia y avisa). Con Super: se abre en swappy para verla y anotarla.
+-- F9/F10 solas: captura directa (se copia y avisa). Con Super: se abre en el editor de Caelestia para anotarla.
 hl.bind("F9",                      hl.dsp.exec_cmd(bin .. "recortar-pantalla --todo"))
 hl.bind("F10",                     hl.dsp.exec_cmd(bin .. "recortar-pantalla"))
 hl.bind(mainMod .. " + F9",        hl.dsp.exec_cmd(bin .. "recortar-pantalla --todo --editar"))
