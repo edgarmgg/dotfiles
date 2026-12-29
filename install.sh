@@ -48,14 +48,14 @@ step_pacman() {
 }
 
 step_aur() {
-  if ! have paru; then
+  if ! have yay; then
     local tmp
     tmp="$(mktemp -d)"
-    git clone https://aur.archlinux.org/paru-bin.git "$tmp/paru-bin"
-    (cd "$tmp/paru-bin" && makepkg -si --noconfirm)
+    git clone https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin"
+    (cd "$tmp/yay-bin" && makepkg -si --noconfirm)
   fi
   # los paquetes -debug los genera makepkg solo, no se instalan aparte
-  pkg_list packages/aur.txt | grep -v -- '-debug$' | paru -S --needed -
+  pkg_list packages/aur.txt | grep -v -- '-debug$' | yay -S --needed -
 }
 
 step_stow() {
