@@ -52,6 +52,7 @@ libvpl
 linux
 linux-firmware
 linux-firmware-liquidio
+loupe
 lynis
 mkinitcpio
 mpv
