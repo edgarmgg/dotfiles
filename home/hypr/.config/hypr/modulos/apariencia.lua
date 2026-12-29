@@ -61,9 +61,10 @@ hl.config({
     dwindle = { preserve_split = true },
 })
 
--- Razer Naga sin aceleración; touchpad y trackpoint conservan la adaptativa.
+-- Razer Naga sin aceleración (por USB y por Bluetooth se llama distinto); touchpad y trackpoint conservan la adaptativa.
 hl.device({ name = "razer-razer-naga-v2-hyperspeed-mouse", accel_profile = "flat" })
 hl.device({ name = "razer-razer-naga-v2-hyperspeed-1", accel_profile = "flat" })
+hl.device({ name = "naga-v2-hs-mouse", accel_profile = "flat" })
 
 -- Gesto de 3 dedos horizontal: sigue los dedos (escritorio anterior/siguiente).
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
