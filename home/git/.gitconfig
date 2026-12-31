@@ -8,7 +8,7 @@
 [push]
 	autoSetupRemote = true
 [core]
-	editor = vim
+	editor = nvim
 	excludesFile = ~/.config/git/ignore
 [rerere]
 	enabled = true

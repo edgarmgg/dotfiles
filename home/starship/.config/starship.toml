@@ -1,6 +1,6 @@
 add_newline = false
 
-format = "[ ](bold fg:201)$username$hostname$directory$git_branch$git_state$git_status$c$python$rust$jobs$character"
+format = "[ ](bold fg:201)$username$hostname$custom$directory$git_branch$git_state$git_status$c$python$rust$jobs$character"
 
 right_format = "$cmd_duration$status$time"
 
@@ -20,7 +20,7 @@ truncation_length = 3
 truncation_symbol = "…/"
 truncate_to_repo = true
 read_only = " \U000f033e"
-format = "[\uf07b ](fg:201)[$path]($style)[$read_only]($read_only_style) "
+format = "[$path]($style)[$read_only]($read_only_style) "
 style = "bold cyan"
 
 [git_branch]
@@ -83,3 +83,19 @@ style = "bright-black"
 [character]
 success_symbol = "[❯](bold green)"
 error_symbol = "[❯](bold red)"
+
+[custom.dir_icon]
+when = true
+shell = ["sh"]
+command = '''case "$PWD" in
+  "$HOME") printf '' ;;
+  "$HOME/Descargas"|"$HOME/Descargas/"*) printf '' ;;
+  "$HOME/Documentos"|"$HOME/Documentos/"*) printf '' ;;
+  "$HOME/Imágenes"|"$HOME/Imágenes/"*) printf '' ;;
+  "$HOME/Vídeos"|"$HOME/Vídeos/"*) printf '' ;;
+  "$HOME/Música"|"$HOME/Música/"*) printf '' ;;
+  "$HOME/work"|"$HOME/work/"*) printf '' ;;
+  "$HOME/.config"|"$HOME/.config/"*) printf '' ;;
+  *) printf '' ;;
+esac'''
+format = "[$output ](fg:201)"
